@@ -14,6 +14,13 @@ Run `npm run build && npm run placeholders` any time to see what is left. When i
 - Macally "13x" case study was marked [confirm] in the design, so it is shown without the tag; verify it
 - Results page headline stat says "16 published case studies" but 8 complete ones are shown; the other 8 were hidden because they still had [XX] values (QRxLabs, PetHonesty, Boom!, Wanderer Bracelets, Men's personal care brand, Search lift study, Supplement company, Mineral sunscreen brand). Add them to the CASES list in `src/pages/results/index.astro` when the numbers are in
 
+## Tracking
+- Tag Manager container GTM-MLQFLQR8 is installed on every page (`src/lib/site.ts`, `gtmId`). GA4 (G-XV2LCBQN09), Google Ads, Meta and LinkedIn are added as tags inside Tag Manager, not in code.
+- Consent defaults: EEA, UK and Switzerland start denied; everywhere else granted; browsers sending Global Privacy Control are treated as opted out of ads. Add a consent banner app (Google-certified) before running any EEA/UK ads or turning on Meta/LinkedIn tags for those visitors.
+- Lead forms post to `formEndpoint` in `src/lib/site.ts`. Until that is set, forms open a pre-filled email and no `generate_lead` event is counted.
+- `/thank-you` fires `generate_lead` (or `newsletter_signup`) once per submission. Use that event as the conversion trigger in Tag Manager.
+- Search Console: verify the Domain property with a DNS TXT record in GoDaddy, then submit https://www.pascalmethod.com/sitemap-index.xml
+
 ## Not connected yet
 - Email signup (Blog and form pages send to /contact?topic=newsletter, which opens an email)
 - Contact form (opens a pre-filled email; no server)

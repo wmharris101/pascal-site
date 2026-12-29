@@ -28,29 +28,41 @@ import { SITE } from '../lib/site';
           <label class="mono" for="f-msg" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#55555f">What are you trying to grow?</label>
           <textarea id="f-msg" name="message" class="fld fld-area" style="background:#fff;color:#0b0b0f;border:1px solid #85806f"></textarea>
         </div>
-        <button type="submit" class="btn btn-o" style="align-self:flex-start;height:56px">Send it <span class="arw">→</span></button>
-        <p class="form-note" id="note" role="status">This opens a pre-filled email to {SITE.email}. Nothing is sent until you hit send.</p>
+        <input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
+        <button type="submit" id="send" class="btn btn-o" style="align-self:flex-start;height:56px">Send it <span class="arw">→</span></button>
+        <p class="form-note" id="note" role="status">{SITE.formEndpoint ? 'We reply within one business day.' : `This opens a pre-filled email to ${SITE.email}. Nothing is sent until you hit send.`}</p>
       </form>
     </div>
   </section>
-  <script is:inline define:vars={{ to: SITE.email }}>
+  <script is:inline define:vars={{ to: SITE.email, endpoint: SITE.formEndpoint }}>
     (function () {
       var q = new URLSearchParams(location.search);
       var f = document.getElementById('contact-form');
+      var note = document.getElementById('note');
       var set = function (id, v) { var e = document.getElementById(id); if (e && v) e.value = v; };
       set('f-url', q.get('url')); set('f-email', q.get('email')); set('f-name', q.get('name'));
-      if (q.get('topic') === 'newsletter') {
+      var newsletter = q.get('topic') === 'newsletter';
+      if (newsletter) {
         document.getElementById('eyebrow').textContent = 'Blog email';
         document.getElementById('headline').innerHTML = 'Get the weekly <em>math.</em>';
-        document.getElementById('lede').textContent = 'The email list is being set up. Send us this note and we will add you by hand the day it opens.';
+        document.getElementById('lede').textContent = endpoint ? 'Leave your email and we will add you to the list.' : 'The email list is being set up. Send us this note and we will add you by hand the day it opens.';
         set('f-msg', 'Please add me to the weekly blog email.');
       }
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var name = f.name.value.trim(), email = f.email.value.trim();
-        if (!name || !/^\S+@\S+\.\S+$/.test(email)) { document.getElementById('note').textContent = 'Please add your name and a valid email.'; (name ? f.email : f.name).focus(); return; }
-        var body = 'Name: ' + name + '\nEmail: ' + email + '\nStore: ' + f.url.value.trim() + '\n\n' + f.message.value.trim();
-        location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Free growth plan request' + (f.url.value ? ': ' + f.url.value.trim() : '')) + '&body=' + encodeURIComponent(body);
+        if (!name || !/^\S+@\S+\.\S+$/.test(email)) { note.textContent = 'Please add your name and a valid email.'; (name ? f.email : f.name).focus(); return; }
+        if (f.company_website.value) return; // spam trap
+        var data = { name: name, email: email, store_url: f.url.value.trim(), message: f.message.value.trim(), topic: newsletter ? 'newsletter' : 'growth-plan', page: location.pathname };
+        if (!endpoint) {
+          var body = 'Name: ' + name + '\nEmail: ' + email + '\nStore: ' + data.store_url + '\n\n' + data.message;
+          location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Free growth plan request' + (data.store_url ? ': ' + data.store_url : '')) + '&body=' + encodeURIComponent(body);
+          return;
+        }
+        var btn = document.getElementById('send'); btn.disabled = true; note.textContent = 'Sending…';
+        fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
+          .then(function (r) { if (!r.ok) throw new Error('bad status'); location.href = '/thank-you?type=' + encodeURIComponent(data.topic); })
+          .catch(function () { btn.disabled = false; note.textContent = 'That did not go through. Please try again or email ' + to + '.'; });
       });
     })();
   </script>

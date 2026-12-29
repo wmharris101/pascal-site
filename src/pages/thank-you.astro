@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Thank you" description="We got your note." noindex>
+  <section style="padding:112px 0 144px">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:28px;max-width:860px">
+      <p class="eb" style="color:#55555f">Received</p>
+      <h1 class="hd h-xl">Thanks. We'll do the <em>math.</em></h1>
+      <p class="lead" style="color:#55555f;max-width:52ch">A real person will read this and reply within one business day. While you wait, see how we measure results.</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <a class="btn btn-o" href="/results">See the results <span class="arw">→</span></a>
+        <a class="btn btn-q" href="/blog">Read the blog</a>
+      </div>
+    </div>
+  </section>
+  <script is:inline>
+    // One conversion event per submission. The session guard stops a refresh from counting twice.
+    (function () {
+      try {
+        if (sessionStorage.getItem('pm_lead_sent')) return;
+        sessionStorage.setItem('pm_lead_sent', '1');
+      } catch (e) {}
+      var type = new URLSearchParams(location.search).get('type') || 'growth-plan';
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: type === 'newsletter' ? 'newsletter_signup' : 'generate_lead', form_type: type });
+    })();
+  </script>
+</Layout>

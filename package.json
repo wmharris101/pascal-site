@@ -13,6 +13,11 @@
     "placeholders": "node scripts/placeholders.mjs"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@fontsource/inter": "^6.0.1",
+    "@fontsource/inter-tight": "^6.0.1",
     "@portabletext/to-html": "^6.0.0",
     "@sanity/client": "^8.5.0",
     "@sanity/image-url": "^2.1.1",
