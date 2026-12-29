@@ -56,35 +56,10 @@ const ogImage = image.startsWith('http') ? image : new URL(image, SITE.url).href
     {SITE.gtmId && (
       <>
         <script is:inline define:vars={{ gtmId: SITE.gtmId }}>
-          // 1. Consent defaults. These must run BEFORE Tag Manager loads.
-          //    Visitors in the EEA, UK and Switzerland start with everything denied; elsewhere defaults are granted.
-          //    A browser sending Global Privacy Control is treated as an opt-out of ads and data sharing everywhere.
+          // Consent is managed by the CookieYes CMP template inside Tag Manager (Consent Initialization trigger).
+          // Do NOT add consent defaults here: two sources of truth would conflict.
           window.dataLayer = window.dataLayer || [];
-          function gtag() { dataLayer.push(arguments); }
-          window.gtag = gtag;
-          var gpc = typeof navigator !== 'undefined' && navigator.globalPrivacyControl === true;
-          gtag('consent', 'default', {
-            ad_storage: gpc ? 'denied' : 'granted',
-            ad_user_data: gpc ? 'denied' : 'granted',
-            ad_personalization: gpc ? 'denied' : 'granted',
-            analytics_storage: 'granted',
-            functionality_storage: 'granted',
-            security_storage: 'granted',
-          });
-          gtag('consent', 'default', {
-            ad_storage: 'denied',
-            ad_user_data: 'denied',
-            ad_personalization: 'denied',
-            analytics_storage: 'denied',
-            functionality_storage: 'denied',
-            personalization_storage: 'denied',
-            security_storage: 'granted',
-            wait_for_update: 500,
-            region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'],
-          });
-          gtag('set', 'ads_data_redaction', true);
-          gtag('set', 'url_passthrough', true);
-          // 2. Tag Manager.
+          // 1. Tag Manager.
           (function (w, d, s, l, i) {
             w[l] = w[l] || [];
             w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });

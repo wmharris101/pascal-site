@@ -16,7 +16,7 @@ Run `npm run build && npm run placeholders` any time to see what is left. When i
 
 ## Tracking
 - Tag Manager container GTM-MLQFLQR8 is installed on every page (`src/lib/site.ts`, `gtmId`). GA4 (G-XV2LCBQN09), Google Ads, Meta and LinkedIn are added as tags inside Tag Manager, not in code.
-- Consent defaults: EEA, UK and Switzerland start denied; everywhere else granted; browsers sending Global Privacy Control are treated as opted out of ads. Add a consent banner app (Google-certified) before running any EEA/UK ads or turning on Meta/LinkedIn tags for those visitors.
+- Consent: managed by the CookieYes CMP template inside Tag Manager (Consent Initialization trigger). Defaults, regions and Consent Mode settings are set in that template, NOT in the site code. Never add consent defaults or the CookieYes script to `Layout.astro` (two sources of truth conflict). Add Meta/LinkedIn/Ads tags only with consent settings set in Tag Manager.
 - Lead forms post to `formEndpoint` in `src/lib/site.ts`. Until that is set, forms open a pre-filled email and no `generate_lead` event is counted.
 - `/thank-you` fires `generate_lead` (or `newsletter_signup`) once per submission. Use that event as the conversion trigger in Tag Manager.
 - Search Console: verify the Domain property with a DNS TXT record in GoDaddy, then submit https://www.pascalmethod.com/sitemap-index.xml
