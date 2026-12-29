@@ -21,4 +21,9 @@ export const SITE = {
   // Leave empty and the link is hidden until the page exists.
   legal: { privacy: '', terms: '', accessibility: '', cookies: '' },
   clutchUrl: '',
+  // Tracking. GTM container for www.pascalmethod.com. GA4 (G-XV2LCBQN09) is added as a tag inside Tag Manager, not here.
+  gtmId: 'GTM-MLQFLQR8',
+  // Where lead forms POST (JSON). Leave empty and forms fall back to opening a pre-filled email.
+  // Example for Formspree: 'https://formspree.io/f/xxxxxxxx'
+  formEndpoint: '',
 };
