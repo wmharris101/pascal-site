@@ -1,98 +1,117 @@
-@import "tailwindcss";
+body{margin:0}
 
-@font-face {
-  font-family: 'Palmore';
-  src: url('/fonts/CCSPalmore-Light.otf') format('opentype');
-  font-weight: 300;
-  font-display: swap;
+body{margin:0;background:#f4f1ea;color:#0b0b0f;font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#2b3bff}a:hover{color:#0b0b0f}
+.wrap{max-width:1280px;margin:0 auto;padding:0 48px}
+.sec{padding:96px 0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.disp{font-family:"Inter Tight",Inter,Arial,sans-serif}
+.eb{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;letter-spacing:.22em;text-transform:uppercase;line-height:1.4;display:inline-flex;align-items:center;gap:16px;margin:0}
+.eb::before{content:"";width:60px;height:8px;background:var(--bar,#ff4d1a);flex:none}
+.hd{font-family:"Inter Tight",Inter,Arial,sans-serif;font-weight:500;margin:0}
+.hd em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:1.08em;letter-spacing:-.005em}
+.h-xl{font-size:clamp(48px,6.1vw,88px);line-height:.98;letter-spacing:-.035em}
+.h-l{font-size:clamp(38px,4.2vw,60px);line-height:1.02;letter-spacing:-.03em}
+.h-m{font-size:clamp(30px,2.8vw,40px);line-height:1.1;letter-spacing:-.02em}
+.t-bone .hd em{color:#2b3bff}.t-ink .hd em{color:#8790ff}.t-cobalt .hd em{color:#f4f1ea}.t-blaze .hd em{color:#0b0b0f}.t-tint .hd em{color:#2b3bff}
+.lead{font-size:20px;line-height:1.5;margin:0}
+.btn{font-family:"Inter Tight",Inter,Arial,sans-serif;font-size:15px;font-weight:600;line-height:1;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:18px 32px;min-height:52px;border:1px solid transparent;border-radius:0;text-decoration:none;cursor:pointer;transition:background-color 180ms ease-out,color 180ms ease-out,border-color 180ms ease-out;white-space:nowrap}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid #2b3bff;outline-offset:2px}
+.t-ink :focus-visible{outline-color:#c7ccff}.t-cobalt :focus-visible{outline-color:#f4f1ea}.t-blaze :focus-visible{outline-color:#0b0b0f}
+.t-bone .btn-q:hover{background:rgba(11,11,15,.06)}.t-ink .t-ink .btn-q:hover,.t-cobalt .btn-q:hover{background:rgba(244,241,234,.1)}
+.btn-o{background:#ff4d1a;color:#0b0b0f}.btn-o:hover{background:#2b3bff;color:#f4f1ea}
+.t-cobalt .btn-o:hover{background:#0b0b0f;color:#f4f1ea}
+.btn-k{background:#0b0b0f;color:#f4f1ea}.btn-k:hover{background:#2b3bff;color:#f4f1ea}
+.btn-q{background:transparent;color:inherit;border-color:currentColor}.btn-q:hover{background:rgba(244,241,234,.08);color:inherit}
+.btn-s{padding:12px 18px;min-height:44px;font-size:13px}
+.arw{display:inline-block;transition:transform 180ms ease-out}
+.btn:hover .arw,.lk:hover .arw{transform:translateX(3px)}
+.lk{font-family:"Inter Tight",Inter,Arial,sans-serif;font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+.g-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:64px;align-items:center}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.g6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+.g-split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:center}
+.g-split.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.step{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:center}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-menu{display:none}
+.navlink{font-family:"Inter Tight",Inter,Arial,sans-serif;font-size:16px;color:#55555f;text-decoration:none}
+.navlink:hover{color:#0b0b0f}
+.fld{font:inherit;font-size:16px;border-radius:0;padding:0 16px;height:56px;min-width:0}
+.fld::placeholder{color:#85806f}
+.tbl{width:100%;border-collapse:collapse;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.04em}
+.tbl th{font-weight:400;text-align:right;color:#55555f;padding:10px 12px;border-bottom:1px solid #d6d0c2;text-transform:uppercase;letter-spacing:.14em;font-size:11px}
+.tbl td{text-align:right;padding:11px 12px;border-bottom:1px solid #d6d0c2;color:#0b0b0f}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.ftlink{color:#55555f;text-decoration:none;font-size:15px}.ftlink:hover{color:#0b0b0f}
+@media (max-width:1000px){
+.wrap{padding:0 24px}
+.sec{padding:64px 0}
+.g-hero,.g2,.g-split,.g-split.rev,.step{grid-template-columns:minmax(0,1fr);gap:40px}
+.g3{grid-template-columns:minmax(0,1fr)}
+.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.reels{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:220px;overflow-x:auto;padding-bottom:8px}
+.nav-links{display:none}
+.nav-menu{display:inline-flex}
+.hero-form{flex-direction:column}
+.hide-sm{display:none}
 }
-@font-face {
-  font-family: 'Palmore';
-  src: url('/fonts/CCSPalmore-Regular.otf') format('opentype');
-  font-weight: 400;
-  font-display: swap;
-}
+.navlink[aria-current]{color:#0b0b0f;box-shadow:inset 0 -2px 0 #ff4d1a}
+.chev{transition:transform 180ms ease-out}
+.faq summary{list-style:none;cursor:pointer}.faq summary::-webkit-details-marker{display:none}
+.faq details[open] .plus{transform:rotate(45deg)}
+.plus{transition:transform 180ms ease-out;display:inline-block}
+.svc-card{transition:border-color 180ms ease-out}.svc-card:hover{border-color:#0b0b0f}
+.g-svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:1000px){.g-svc{grid-template-columns:minmax(0,1fr)}}
 
-/*
-  Pascal Method brand system, sourced from the Claude Design file.
-  - Palmore: the logotype only (light weight). Never used for body/headline copy —
-    that's what keeps it feeling like a signature rather than a theme.
-  - Helvetica Neue: headlines and body copy.
-  - IBM Plex Mono: eyebrows, taglines, and data-style labels.
-*/
-@theme {
-  --font-logo: 'Palmore', Georgia, serif;
-  --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+/* ---- site additions ---- */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.skip{position:absolute;left:-9999px;top:8px;background:#0b0b0f;color:#f4f1ea;padding:12px 16px;z-index:100}
+.skip:focus{left:8px}
+.site-header{position:relative;z-index:40;border-bottom:1px solid #d6d0c2;background:#f4f1ea}
+.nav-item{position:relative;display:flex;align-items:center;height:88px}
+.nav-item.wide,.nav-item.right{position:static}
+.menu-panel{display:none;position:absolute;top:100%;left:-20px;z-index:50;width:max-content;max-width:calc(100vw - 48px)}
+.menu-panel.resources,.menu-panel.team{left:auto;right:max(48px,calc((100vw - 1184px) / 2))}
+.menu-panel.resources{width:820px}
+.menu-panel.team{width:640px}
+.menu-panel.wide{left:0;right:0;width:auto;max-width:none}
+.nav-item:hover>.menu-panel,.nav-item:focus-within>.menu-panel,.nav-item.open>.menu-panel{display:block}
+.nav-item:hover .chev,.nav-item:focus-within .chev{transform:rotate(180deg)}
+.menu-panel a:hover{background:#f4f1ea}
+.menu-panel a:focus-visible{outline-offset:-2px}
+.drawer{display:none;background:#f4f1ea;border-bottom:1px solid #d6d0c2}
+.drawer.open{display:block}
+.drawer .wrap{padding-top:24px;padding-bottom:32px;display:flex;flex-direction:column;gap:28px}
+.drawer h3{margin:0 0 8px;font-family:"IBM Plex Mono",monospace;font-weight:400;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#b03008}
+.drawer a.dl{display:block;padding:10px 0;font-family:"Inter Tight",Inter,sans-serif;font-size:18px;font-weight:600;color:#0b0b0f;text-decoration:none;border-bottom:1px solid #e3ddd0}
+@media (min-width:1001px){.drawer,.drawer.open{display:none}}
+.pill{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.06em;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #85806f;background:transparent;color:#0b0b0f;cursor:pointer}
+.pill[aria-pressed="true"]{background:#0b0b0f;color:#f4f1ea;border-color:#0b0b0f}
+.pill:hover{border-color:#0b0b0f}
+.form-note{font-size:14px;color:#55555f;margin:0}
+.fld-area{height:auto;min-height:140px;padding:14px 16px;resize:vertical;width:100%}
+.prose h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:56px 0 16px}
+.prose h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;font-size:24px;line-height:1.2;margin:40px 0 12px}
+.prose h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;font-size:19px;margin:32px 0 8px}
+.prose p,.prose li{font-size:19px;line-height:1.7;color:#25252b}
+.prose p{margin:0 0 20px}
+.prose ul,.prose ol{margin:0 0 24px;padding-left:24px}
+.prose li{margin-bottom:8px}
+.prose a{color:#2b3bff;text-decoration:underline;text-underline-offset:3px}
+.prose blockquote{margin:36px 0;padding:0 0 0 28px;border-left:6px solid #ff4d1a;font-family:"Instrument Serif",Georgia,serif;font-size:30px;line-height:1.25}
+.prose blockquote p{font-size:inherit;line-height:inherit;color:inherit;margin:0}
+.prose img{max-width:100%;height:auto;display:block;margin:32px 0;border-radius:8px}
+.prose figure{margin:32px 0}
+.prose figcaption{font-size:14px;color:#55555f;margin-top:8px}
+.progress{position:fixed;top:0;left:0;height:4px;width:0;background:#ff4d1a;z-index:60}
 
-  --color-ink: #16150f;
-  --color-paper: #f6f4ef;
-  --color-surface: #efece5;
-  --color-line: rgba(0, 0, 0, 0.1);
-
-  /* Selected accent (orange). Alternates from the same design file are kept
-     below as CSS vars in case you want to switch the whole site later. */
-  --color-accent: oklch(0.63 0.18 41);
-  --color-accent-green: oklch(0.63 0.15 155);
-  --color-accent-blue: oklch(0.63 0.15 245);
-}
-
-body {
-  background-color: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-body);
-}
-
-h1, h2, h3, h4 {
-  font-family: var(--font-body);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-}
-
-.font-logo {
-  font-family: var(--font-logo);
-  font-weight: 300;
-}
-
-.font-mono {
-  font-family: var(--font-mono);
-}
-
-.prose-body :where(p) {
-  max-width: 68ch;
-  line-height: 1.7;
-}
-
-@keyframes pmRise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* The "funnel mark" — four descending bars, the last one in the accent color.
-   Reused in the header and footer at different sizes via the --mark-unit var. */
-.funnel-mark {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--mark-unit, 4px) * 0.6);
-}
-.funnel-mark span {
-  display: block;
-  height: var(--mark-unit, 4px);
-  background: var(--color-ink);
-}
-.funnel-mark--light span {
-  background: rgba(246, 244, 239, 0.35);
-}
-.funnel-mark--light span:first-child {
-  background: #f6f4ef;
-}
-.funnel-mark span:nth-child(1) { width: calc(var(--mark-unit, 4px) * 6); }
-.funnel-mark span:nth-child(2) { width: calc(var(--mark-unit, 4px) * 4.5); }
-.funnel-mark span:nth-child(3) { width: calc(var(--mark-unit, 4px) * 3); }
-.funnel-mark span:nth-child(4) { width: calc(var(--mark-unit, 4px) * 1.5); background: var(--color-accent); }
+.ft-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:40px}
+@media (max-width:1000px){.ft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ft-brand{grid-column:1 / -1}}

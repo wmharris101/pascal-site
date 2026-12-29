@@ -1,0 +1,190 @@
+# Launch checklist
+
+Run `npm run build && npm run placeholders` any time to see what is left. When it says
+"No placeholders left", the site is ready to be the public face of pascalmethod.com.
+
+## Facts only you can supply
+- Springfield, MO street address (`src/lib/site.ts`, `offices`)
+- Social URLs: LinkedIn, Instagram, YouTube, TikTok, X (`src/lib/site.ts`, `social`). Empty ones are hidden.
+- Privacy policy, Terms, Accessibility and Cookie pages (`src/lib/site.ts`, `legal`). Empty ones are hidden.
+- Clutch profile URL (`src/lib/site.ts`, `clutchUrl`), plus the real rating and review count
+- Confirm hello@pascalmethod.com is a working mailbox
+- Real Apple Podcasts, Spotify and YouTube links for both shows (podcasts page and home page)
+- Team photos, creative thumbnails and software screens are mock-ups in the design
+- Macally "13x" case study was marked [confirm] in the design, so it is shown without the tag; verify it
+- Results page headline stat says "16 published case studies" but 8 complete ones are shown; the other 8 were hidden because they still had [XX] values (QRxLabs, PetHonesty, Boom!, Wanderer Bracelets, Men's personal care brand, Search lift study, Supplement company, Mineral sunscreen brand). Add them to the CASES list in `src/pages/results/index.astro` when the numbers are in
+
+## Not connected yet
+- Email signup (Blog and form pages send to /contact?topic=newsletter, which opens an email)
+- Contact form (opens a pre-filled email; no server)
+- Careers "Apply" buttons go to /contact; no applicant system
+- Podcasts, Team, Guides, Courses, Events, AI tools, PE & VC are static pages, edited in code, not in Sanity
+
+## Placeholders still in the pages (from `npm run placeholders`)
+
+    /ai-tools  (4)
+       [Confirm data-handling policy.]
+       [Data-handling and privacy statement]
+       [Which AI providers are used, and under what terms]
+       [Access controls and retention policy]
+
+    /careers  (35)
+       [Health &amp; retirement]
+       [Add medical, dental, vision and 401(k) details.]
+       [Time off]
+       [Add PTO, holidays and parental leave.]
+       [Hybrid &amp; remote]
+       [Add how office, hybrid and remote work.]
+       [Team member quote about growth and mentorship]
+       [Name]
+       [Team member quote about culture and support]
+       [Team member quote about the people]
+       [Connect to your applicant tracking system]
+       [LOCATION]
+       [STATUS]
+       [Paid Social Strategist]
+       [Growth Strategist]
+       [Video Editor]
+       [Confirm: a call with the hiring lead, then a working session with the team.]
+       [Confirm: references, an offer, and a real onboarding plan.]
+       [domain]
+
+    /charities  (4)
+       [Add a Minnesota partner from the Elumynt side, if there is one.]
+       [Giving pledge]
+       [Add the commitment, such as a percentage of profit or a per-client gift.]
+       [Hope Community Project]
+
+    /courses  (6)
+       [TIME]
+
+    /events  (17)
+       [DEC]
+       [04]
+       [Speakers]
+       [JAN]
+       [15]
+       [FEB]
+       [12]
+       [guest]
+       [MAR]
+       [XX]
+       [Conference name]
+       [City]
+       [Speaker]
+       [Add Elumynt speaking events]
+
+    /guides  (1)
+       [XX]
+
+    /  (12)
+       [period]
+       [1]
+       [2]
+       [3]
+       [XX]
+       [2024]
+       [2025]
+
+    /pe-vc  (5)
+       [XX]
+       [3+]
+       [Confirm terms.]
+       [Name]
+       [Operating Partner · Firm]
+
+    /podcasts  (6)
+       [X.X]
+       [XXX]
+       [XX]
+
+    /results  (11)
+       [One-line summary of what we changed.]
+       [Paste excerpt from this Clutch review]
+       [Client name]
+       [Title, brand]
+
+    /services/amazon-management  (5)
+       [confirm]
+       [+XX%]
+       [Amazon DSP result · Boom by Cindy Joseph]
+       [Amazon result to add]
+
+    /services/cro-landing-pages  (6)
+       [+XX%]
+       [Conversion-rate lift · client]
+       [Revenue per visitor result]
+       [XX]
+       [Landing pages launched · client]
+
+    /services/email-sms-management  (6)
+       [+XX%]
+       [Email revenue result · client]
+       [XX%]
+       [Share of revenue from email &amp; SMS · client]
+       [Repeat-rate lift · client]
+
+    /services/geo  (6)
+       [+XX pts]
+       [Share-of-answer gain · client]
+       [XX]
+       [Prompts where client became the top pick]
+       [+XX%]
+       [AI-referred revenue result]
+
+    /services/incrementality-testing  (4)
+       [XX]
+       [Tests run across clients this year]
+       [$XXM]
+       [Budget reallocated from test results]
+
+    /services  (3)
+       [period]
+
+    /services/influencer-management  (6)
+       [XX]
+       [Creators managed · client]
+       [+XX%]
+       [Creator-driven revenue result]
+       [XX×]
+       [Return on creator spend · client]
+
+    /services/performance-creative  (6)
+       [XX]
+       [Concepts produced per month]
+       [+XX%]
+       [Hook-rate lift · client]
+       [−XX%]
+       [CPA reduction from creative · client]
+
+    /services/seo  (6)
+       [+XX%]
+       [Organic revenue result to add]
+       [XX]
+       [Top-3 rankings won · client]
+       [Non-brand traffic result to add]
+
+    /services/tiktok-affiliate-management  (6)
+       [+XX%]
+       [TikTok Shop GMV result · client]
+       [XXX]
+       [Affiliates recruited · client]
+       [$XXk]
+       [GMV from a single LIVE · client]
+
+    /team  (20)
+       [XX]
+       [Add one line on what Jeff leads at Pascal.]
+       [2024]
+       [2025]
+       [Confirm how you'd describe this.]
+       [Health, retirement and time-off details to add.]
+       [Confirm.]
+       [Charities and causes the team supports.]
+       [Name]
+       [Open role]
+       [STILLWATER, MN · HYBRID]
+       [SPRINGFIELD, MO · HYBRID]
+       [REMOTE · US]
+
+    175 placeholders left.

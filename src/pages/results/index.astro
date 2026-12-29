@@ -1,0 +1,38 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import raw from '../../content/pages/results.html?raw';
+
+const CASES = [
+ {name:"Old World Christmas",fig:"+43%",label:"Year-over-year growth, with 37% more new-customer revenue at a 4.25× MER",tags:["Full funnel"],bg:"#0b0b0f",fg:"#f4f1ea",mu:"#a3a3ad"},
+ {name:"Lil' Tulips",fig:"10×",label:"Google Ads growth, with a 5,600% increase in ROAS",tags:["Paid search"],bg:"#2b3bff",fg:"#f4f1ea",mu:"#dde0ff"},
+ {name:"LuckyScent",fig:"+115%",label:"Revenue from paid traffic, on 143% more paid traffic",tags:["Paid social"],bg:"#c7ccff",fg:"#0b0b0f",mu:"#23264a"},
+ {name:"Oros Apparel",fig:"−52%",label:"Cost per acquisition, alongside 136% more revenue and 122% higher ROAS",tags:["Full funnel"],bg:"#e9e4d8",fg:"#0b0b0f",mu:"#55555f"},
+ {name:"Natural Dog Company",fig:"+75%",label:"Ad revenue from non-brand search and Shopping",tags:["Paid search"],bg:"#0b0b0f",fg:"#f4f1ea",mu:"#a3a3ad"},
+ {name:"Live Bearded",fig:"+78%",label:"Revenue from Google and YouTube ads",tags:["Paid search","YouTube"],bg:"#2b3bff",fg:"#f4f1ea",mu:"#dde0ff"},
+ {name:"Boom by Cindy Joseph",fig:"+193%",label:"YouTube-driven sales lift",tags:["Paid search","YouTube"],bg:"#c7ccff",fg:"#0b0b0f",mu:"#23264a"},
+ {name:"Macally",fig:"13×",label:"Sponsored Brands video growth while staying under the ACoS target",tags:["Amazon"],bg:"#e9e4d8",fg:"#0b0b0f",mu:"#55555f"},
+];
+const FILTERS = ["All","Paid search","Paid social","YouTube","Amazon","Full funnel"];
+const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const filtersHtml = FILTERS.map((f,i)=>`<button type="button" class="pill" data-filter="${esc(f)}" aria-pressed="${i===0}">${esc(f)}</button>`).join('');
+const casesHtml = CASES.map((c)=>`<article data-tags="${esc(c.tags.join('|'))}" style="background:#ffffff;border:1px solid #d6d0c2;border-radius:8px;overflow:hidden;display:flex;flex-direction:column"><div style="aspect-ratio:16 / 9;background:${c.bg};color:${c.fg};padding:20px;display:flex;flex-direction:column;justify-content:space-between"><span class="mono" style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:${c.mu}">Case study · ${esc(c.tags.join(' · '))}</span><span class="disp" style="font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.05">${esc(c.name)}</span></div><div style="padding:24px;display:flex;flex-direction:column;gap:10px;flex:1"><span class="mono" style="font-size:48px;line-height:1;letter-spacing:-.03em">${esc(c.fig)}</span><span style="font-size:15px;color:#55555f">${esc(c.label)}</span></div></article>`).join('');
+let page = raw;
+page = page.replace(/<sc-for list="\{\{filters\}\}"[\s\S]*?<\/sc-for>/, filtersHtml);
+page = page.replace(/<sc-for list="\{\{cases\}\}"[\s\S]*?<\/sc-for>/, casesHtml);
+page = page.replace('Showing {{count}} of 16', `Showing <span data-count>${CASES.length}</span> of ${CASES.length}`);
+
+---
+<Layout title="Results" description="Case studies from Pascal Method: paid search, paid social, YouTube, Amazon and full-funnel growth for ecommerce brands.">
+  <Fragment set:html={page} />
+</Layout>
+<script is:inline>
+(function(){
+  var pills=document.querySelectorAll('[data-filter]');var cards=document.querySelectorAll('article[data-tags]');var cnt=document.querySelector('[data-count]');
+  pills.forEach(function(p){p.addEventListener('click',function(){
+    var f=p.getAttribute('data-filter');var n=0;
+    pills.forEach(function(q){q.setAttribute('aria-pressed',q===p?'true':'false');});
+    cards.forEach(function(c){var show=f==='All'||c.getAttribute('data-tags').split('|').indexOf(f)!==-1;c.style.display=show?'':'none';if(show)n++;});
+    if(cnt)cnt.textContent=n;
+  });});
+})();
+</script>

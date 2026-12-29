@@ -1,0 +1,8 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import raw from '../../content/pages/team.html?raw';
+
+---
+<Layout title="Our team" description="The partners and people behind Pascal Method, a performance marketing agency built on the standard of profit.">
+  <Fragment set:html={raw} />
+</Layout>

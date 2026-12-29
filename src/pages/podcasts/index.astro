@@ -1,0 +1,8 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import raw from '../../content/pages/podcasts.html?raw';
+
+---
+<Layout title="Podcasts" description="eCommerce Evolution and the Up Arrow Podcast: conversations with the people who grow brands.">
+  <Fragment set:html={raw} />
+</Layout>

@@ -1,0 +1,8 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import raw from '../../content/services/cro-landing-pages.html?raw';
+
+---
+<Layout title="CRO and landing pages" description="Conversion rate optimization and landing pages that turn traffic into profit.">
+  <Fragment set:html={raw} />
+</Layout>

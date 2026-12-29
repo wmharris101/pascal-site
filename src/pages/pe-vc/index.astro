@@ -1,0 +1,28 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import raw from '../../content/pages/pe-vc.html?raw';
+
+let page = raw;
+page = page.replace('{{revLabel}}','<span data-out="revLabel">$40M</span>').replace('{{ptsLabel}}','<span data-out="ptsLabel">+2.0 pts</span>').replace('{{multLabel}}','<span data-out="multLabel">8.0×</span>');
+page = page.replace('{{ebitda}}','<span data-out="ebitda">$0.8M</span>').replace('{{ev}}','<span data-out="ev">$6.4M</span>');
+page = page.replace('value="{{rev}}"','value="40"').replace('value="{{pts}}"','value="2"').replace('value="{{mult}}"','value="8"');
+page = page.replace(/\s*sc-camel-on-change="\{\{\w+\}\}"/g,'');
+
+---
+<Layout title="PE and VC partners" description="A partner program for private equity and venture firms with ecommerce portfolio companies.">
+  <Fragment set:html={page} />
+</Layout>
+<script is:inline>
+(function(){
+  var rev=document.getElementById('c-rev'),pts=document.getElementById('c-pts'),mult=document.getElementById('c-mult');
+  if(!rev||!pts||!mult)return;
+  function fmt(m){return m>=1?'$'+(Math.round(m*10)/10).toFixed(1)+'M':'$'+Math.round(m*1000)+'k';}
+  function set(k,v){var e=document.querySelector('[data-out="'+k+'"]');if(e)e.textContent=v;}
+  function calc(){
+    var r=Number(rev.value),p=Number(pts.value),m=Number(mult.value),e=r*p/100;
+    set('revLabel','$'+r+'M');set('ptsLabel','+'+p.toFixed(1)+' pts');set('multLabel',m.toFixed(1)+'×');
+    set('ebitda',fmt(e));set('ev',fmt(e*m));
+  }
+  [rev,pts,mult].forEach(function(i){i.addEventListener('input',calc);});calc();
+})();
+</script>
