@@ -1,13 +1,75 @@
 ---
-const year = new Date().getFullYear();
+import { SITE } from '../lib/site';
+const services = [
+  ['Growth strategy','/services/growth-strategy'],['Incrementality testing','/services/incrementality-testing'],['Paid search','/services/paid-search'],
+  ['Paid social','/services/paid-social'],['Amazon management','/services/amazon-management'],['SEO','/services/seo'],['GEO','/services/geo'],
+  ['Performance creative','/services/performance-creative'],['Influencer management','/services/influencer-management'],
+  ['TikTok affiliate management','/services/tiktok-affiliate-management'],['CRO & landing pages','/services/cro-landing-pages'],
+  ['Email & SMS management','/services/email-sms-management'],
+];
+const company = [['About','/team'],['The Pascal Method','/#method'],['Case studies','/results'],['Team','/team'],['Careers','/careers'],['Charitable partners','/charities'],['Software','/ai-tools'],['All services','/services']];
+const resources = [['Blog','/blog'],['Podcasts','/podcasts'],['Guides','/guides'],['Courses','/courses'],['Events','/events'],['AI tools','/ai-tools'],['PE & VC partners','/pe-vc'],['Free growth plan','/contact']];
+const badges = ['Google Premier Partner','Meta Business Partner','TikTok Partner','Amazon Ads Partner','Klaviyo Partner','Clutch 5.0','Inc. Best Workplaces'];
+const icons: Record<string,string> = {
+  linkedin: '<rect x="1.5" y="1.5" width="15" height="15"></rect><path d="M5.5 8v5M5.5 5.2v.1M8.5 13V8M8.5 10.5c0-1.6 1-2.5 2.2-2.5s1.8.9 1.8 2.3V13"></path>',
+  instagram: '<rect x="1.5" y="1.5" width="15" height="15" rx="4"></rect><circle cx="9" cy="9" r="3.4"></circle><circle cx="13.3" cy="4.7" r=".6"></circle>',
+  youtube: '<rect x="1.5" y="3.5" width="15" height="11" rx="3"></rect><path d="M7.5 6.8v4.4L11.3 9z"></path>',
+  tiktok: '<path d="M10 2v9.5a3 3 0 1 1-3-3M10 2c.4 2.2 1.8 3.6 4 3.8"></path>',
+  x: '<path d="M2.5 2.5l13 13M15.5 2.5l-13 13"></path>',
+};
+const labels: Record<string,string> = { linkedin:'LinkedIn', instagram:'Instagram', youtube:'YouTube', tiktok:'TikTok', x:'X' };
+const socials = Object.entries(SITE.social).filter(([, url]) => url);
+const legal = [['Privacy policy', SITE.legal.privacy],['Terms', SITE.legal.terms],['Accessibility', SITE.legal.accessibility],['Cookie settings', SITE.legal.cookies]].filter(([, u]) => u);
 ---
-
-<footer class="bg-[var(--color-ink)] text-[rgba(246,244,239,0.55)]">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-6 py-10">
-    <div class="flex items-center gap-3">
-      <span class="funnel-mark funnel-mark--light" style="--mark-unit: 3.5px;"><span></span><span></span><span></span><span></span></span>
-      <span class="font-logo text-base text-[var(--color-paper)]">Pascal Method</span>
+<footer style="background:#e9e4d8;color:#0b0b0f;padding:80px 0 40px">
+  <div class="wrap" style="display:flex;flex-direction:column;gap:56px">
+    <div class="ft-grid">
+      <div class="ft-brand" style="display:flex;flex-direction:column;gap:20px;min-width:0">
+        <img src="/images/pascal-method-logo.png" alt="Pascal Method" width="134" height="36" style="height:36px;width:auto;align-self:flex-start" />
+        <p class="disp" style="margin:0;font-size:22px;font-weight:500;letter-spacing:-.01em">{SITE.tagline}</p>
+        <p style="margin:0;font-size:15px;color:#55555f;max-width:34ch">A performance marketing agency for ecommerce brands, built on one standard: profit. The teams behind Elumynt and OMG Commerce, together.</p>
+      </div>
+      <nav aria-label="Services" style="display:flex;flex-direction:column;gap:12px">
+        <span class="mono" style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#55555f;margin-bottom:4px">Services</span>
+        {services.map(([l, h]) => <a class="ftlink" href={h}>{l}</a>)}
+      </nav>
+      <nav aria-label="Company" style="display:flex;flex-direction:column;gap:12px">
+        <span class="mono" style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#55555f;margin-bottom:4px">Company</span>
+        {company.map(([l, h]) => <a class="ftlink" href={h}>{l}</a>)}
+      </nav>
+      <nav aria-label="Resources" style="display:flex;flex-direction:column;gap:12px">
+        <span class="mono" style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#55555f;margin-bottom:4px">Resources</span>
+        {resources.map(([l, h]) => <a class="ftlink" href={h}>{l}</a>)}
+      </nav>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span class="mono" style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#55555f;margin-bottom:4px">Offices</span>
+        {SITE.offices.map((o) => (
+          <span style="font-size:15px;line-height:1.5">{o.city}{o.line && <><br /><span style="color:#55555f">{o.line}</span></>}</span>
+        ))}
+        <a class="ftlink" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </div>
     </div>
-    <p class="font-mono text-[10px] tracking-widest">&copy; {year} &middot; DTC PERFORMANCE MARKETING</p>
+    <div style="border-top:1px solid #d6d0c2;padding-top:32px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap">
+      <div style="display:flex;gap:10px;flex-wrap:wrap" aria-label="Partners and awards">
+        {badges.map((b) => <span class="mono" style="font-size:11px;letter-spacing:.1em;border:1px solid #d6d0c2;padding:10px 12px;color:#55555f;text-transform:uppercase">{b}</span>)}
+      </div>
+      {socials.length > 0 && (
+        <div style="display:flex;gap:8px">
+          {socials.map(([k, url]) => (
+            <a href={url} aria-label={labels[k]} rel="noopener" style="width:44px;height:44px;border:1px solid #d6d0c2;display:inline-flex;align-items:center;justify-content:center;color:#0b0b0f">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true" set:html={icons[k]}></svg>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:#55555f">
+      <span>© {new Date().getFullYear()} Pascal Method LLC. Elumynt and OMG Commerce are Pascal Method companies.</span>
+      {legal.length > 0 && (
+        <div style="display:flex;gap:24px;flex-wrap:wrap">
+          {legal.map(([l, h]) => <a class="ftlink" href={h} style="font-size:14px">{l}</a>)}
+        </div>
+      )}
+    </div>
   </div>
 </footer>

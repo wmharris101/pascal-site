@@ -1,6 +1,7 @@
 import { defineField, defineType } from 'sanity';
 
-const CATEGORIES = ['Measurement', 'Creative', 'Acquisition', 'Retention', 'Operations'];
+// Matches the filter pills on the Blog page. Acquisition and Operations are kept so older posts stay valid.
+const CATEGORIES = ['Strategy', 'Paid search', 'Paid social', 'Amazon', 'Creative', 'Measurement', 'GEO', 'Retention', 'Acquisition', 'Operations'];
 
 export default defineType({
   name: 'post',
@@ -14,7 +15,7 @@ export default defineType({
       title: 'Category',
       type: 'string',
       options: { list: CATEGORIES },
-      description: 'Powers the filter pills and badge on the Journal listing page.',
+      description: 'Powers the filter pills and badge on the Blog page.',
     }),
     defineField({ name: 'excerpt', title: 'Excerpt', type: 'text', description: 'Short summary shown on listing pages and as the subhead on the post itself.' }),
     defineField({

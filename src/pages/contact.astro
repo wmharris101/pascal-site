@@ -1,32 +1,57 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { SITE } from '../lib/site';
 ---
-
-<Layout title="Contact">
-  <section class="mx-auto max-w-2xl px-6 py-20">
-    <p class="text-sm text-[var(--color-accent)]">Contact</p>
-    <h1 class="mt-4 text-4xl">Tell us about the project</h1>
-    <p class="prose-body mt-4 text-[var(--color-ink)]/70">
-      This form is a placeholder — it currently opens an email draft. We can
-      wire it up to a real form service (like Resend, Formspree, or a Vercel
-      function) once the site is live.
-    </p>
-    <form class="mt-10 space-y-5" action="mailto:hello@example.com" method="post" enctype="text/plain">
-      <div>
-        <label for="name" class="block text-sm text-[var(--color-ink)]/70">Name</label>
-        <input id="name" name="name" type="text" required class="mt-1 w-full border border-[var(--color-line)] bg-white px-3 py-2 text-sm" />
+<Layout title="Free growth plan" description="Tell us about your store and we will send back a free growth plan: where your next dollar earns the most, in plain numbers.">
+  <section style="padding:88px 0 112px">
+    <div class="wrap g2" style="gap:72px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:28px">
+        <p class="eb" style="color:#55555f" id="eyebrow">Free growth plan</p>
+        <h1 class="hd h-xl" style="max-width:11ch" id="headline">Show us the store. We'll do the <em>math.</em></h1>
+        <p class="lead" style="color:#55555f;max-width:46ch" id="lede">Share your store and what you are trying to grow. We will come back with where your next dollar earns the most, in plain numbers, with nothing to sign.</p>
+        <p style="margin:0;font-size:16px;color:#55555f">Prefer email? <a class="lk" style="color:#2b3bff" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
       </div>
-      <div>
-        <label for="email" class="block text-sm text-[var(--color-ink)]/70">Email</label>
-        <input id="email" name="email" type="email" required class="mt-1 w-full border border-[var(--color-line)] bg-white px-3 py-2 text-sm" />
-      </div>
-      <div>
-        <label for="message" class="block text-sm text-[var(--color-ink)]/70">Message</label>
-        <textarea id="message" name="message" rows="5" required class="mt-1 w-full border border-[var(--color-line)] bg-white px-3 py-2 text-sm"></textarea>
-      </div>
-      <button type="submit" class="rounded-sm bg-[var(--color-accent)] px-5 py-3 text-sm text-white hover:opacity-90">
-        Send message
-      </button>
-    </form>
+      <form id="contact-form" style="background:#fff;border:1px solid #d6d0c2;border-radius:8px;padding:32px;display:flex;flex-direction:column;gap:20px" novalidate>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label class="mono" for="f-url" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#55555f">Store URL</label>
+          <input id="f-url" name="url" class="fld" type="text" inputmode="url" autocomplete="url" placeholder="yourbrand.com" style="width:100%;background:#fff;color:#0b0b0f;border:1px solid #85806f" />
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label class="mono" for="f-name" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#55555f">Your name</label>
+          <input id="f-name" name="name" class="fld" type="text" autocomplete="name" required style="width:100%;background:#fff;color:#0b0b0f;border:1px solid #85806f" />
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label class="mono" for="f-email" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#55555f">Work email</label>
+          <input id="f-email" name="email" class="fld" type="email" autocomplete="email" required style="width:100%;background:#fff;color:#0b0b0f;border:1px solid #85806f" />
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label class="mono" for="f-msg" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#55555f">What are you trying to grow?</label>
+          <textarea id="f-msg" name="message" class="fld fld-area" style="background:#fff;color:#0b0b0f;border:1px solid #85806f"></textarea>
+        </div>
+        <button type="submit" class="btn btn-o" style="align-self:flex-start;height:56px">Send it <span class="arw">→</span></button>
+        <p class="form-note" id="note" role="status">This opens a pre-filled email to {SITE.email}. Nothing is sent until you hit send.</p>
+      </form>
+    </div>
   </section>
+  <script is:inline define:vars={{ to: SITE.email }}>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var f = document.getElementById('contact-form');
+      var set = function (id, v) { var e = document.getElementById(id); if (e && v) e.value = v; };
+      set('f-url', q.get('url')); set('f-email', q.get('email')); set('f-name', q.get('name'));
+      if (q.get('topic') === 'newsletter') {
+        document.getElementById('eyebrow').textContent = 'Blog email';
+        document.getElementById('headline').innerHTML = 'Get the weekly <em>math.</em>';
+        document.getElementById('lede').textContent = 'The email list is being set up. Send us this note and we will add you by hand the day it opens.';
+        set('f-msg', 'Please add me to the weekly blog email.');
+      }
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = f.name.value.trim(), email = f.email.value.trim();
+        if (!name || !/^\S+@\S+\.\S+$/.test(email)) { document.getElementById('note').textContent = 'Please add your name and a valid email.'; (name ? f.email : f.name).focus(); return; }
+        var body = 'Name: ' + name + '\nEmail: ' + email + '\nStore: ' + f.url.value.trim() + '\n\n' + f.message.value.trim();
+        location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Free growth plan request' + (f.url.value ? ': ' + f.url.value.trim() : '')) + '&body=' + encodeURIComponent(body);
+      });
+    })();
+  </script>
 </Layout>

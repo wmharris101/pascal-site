@@ -3,7 +3,7 @@ import imageUrlBuilder from '@sanity/image-url';
 
 // These come from environment variables (see .env.example).
 // Until they're set, `sanity` is null and every fetch function below
-// automatically falls back to the mock content in `mockData.ts` —
+// automatically falls back to the empty content —
 // so the site always renders, even before Sanity is wired up.
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID;
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET || 'production';

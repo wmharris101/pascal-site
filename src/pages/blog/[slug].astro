@@ -1,203 +1,112 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { sanityFetch, urlFor } from '../../lib/sanity';
-import { POSTS_QUERY, POST_BY_SLUG_QUERY } from '../../lib/queries';
-import { mockPosts } from '../../lib/mockData';
+import { POST_BY_SLUG_QUERY } from '../../lib/queries';
+import { getPosts, dateFmt, minutesFor, tile } from '../../lib/blog';
+import { renderBody, extractHeadings } from '../../lib/portableText';
 import type { BlogPost } from '../../lib/types';
-import { renderBody, extractHeadings, readingTime } from '../../lib/portableText';
 
 export async function getStaticPaths() {
-  const posts = await sanityFetch<BlogPost[]>(POSTS_QUERY, {}, mockPosts);
-  return posts.map((post) => ({ params: { slug: post.slug } }));
+  const posts = await getPosts();
+  return posts.map((p) => ({ params: { slug: p.slug } }));
 }
-
 const { slug } = Astro.params;
-const fallback = mockPosts.find((p) => p.slug === slug) ?? mockPosts[0];
-const post = await sanityFetch<BlogPost>(POST_BY_SLUG_QUERY, { slug }, fallback);
-const allPosts = await sanityFetch<BlogPost[]>(POSTS_QUERY, {}, mockPosts);
-const related = allPosts.filter((p) => p.slug !== slug).slice(0, 3);
-
-const dateFormatter = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+const post = await sanityFetch<BlogPost | null>(POST_BY_SLUG_QUERY, { slug }, null);
+if (!post) return Astro.redirect('/blog');
+const all = await getPosts();
+const related = all.filter((p) => p.slug !== slug).slice(0, 3);
 const bodyHtml = renderBody(post.body);
 const headings = extractHeadings(post.body);
-const minutes = readingTime(post.body);
-const shareUrl = new URL(`/blog/${post.slug}`, Astro.site ?? 'https://example.com').toString();
+const minutes = minutesFor(post);
 const ogImage = post.coverImage ? urlFor(post.coverImage).width(1200).height(630).fit('crop').url() : undefined;
+const bannerTile = tile(0);
 ---
-
-<Layout title={post.title} description={post.excerpt} image={ogImage}>
-  <!-- Reading progress bar -->
-  <div class="fixed inset-x-0 top-0 z-20 h-[3px] bg-black/8">
-    <div data-progress-bar class="h-[3px] w-0 bg-[var(--color-accent)]"></div>
-  </div>
-
+<Layout title={post.title} description={post.excerpt} image={ogImage} type="article">
+  <div class="progress" data-progress aria-hidden="true"></div>
   <article>
-    <div class="mx-auto max-w-6xl px-6 pt-14">
-      <a href="/blog" class="font-mono inline-flex items-center gap-2 text-[11px] tracking-[0.14em] text-[var(--color-ink)]/55">&larr; THE JOURNAL</a>
-
-      <div class="mt-8 mb-6 flex flex-wrap items-center gap-3">
-        {post.category && <span class="font-mono bg-[var(--color-accent)] px-[13px] py-[7px] text-[10px] tracking-[0.14em] text-white">{post.category.toUpperCase()}</span>}
-        <span class="font-mono text-[10.5px] tracking-[0.14em] text-[var(--color-ink)]/55">{dateFormatter.format(new Date(post.publishedAt)).toUpperCase()}</span>
-        <span class="text-[var(--color-ink)]/30">&middot;</span>
-        <span class="font-mono text-[10.5px] tracking-[0.14em] text-[var(--color-ink)]/55">{minutes} MIN READ</span>
-      </div>
-
-      <h1 class="max-w-4xl text-[clamp(34px,5vw,62px)] leading-[1.07] tracking-[-0.032em]">{post.title}</h1>
-      {post.excerpt && <p class="prose-body mt-8 max-w-2xl text-[clamp(18px,2vw,22px)] leading-[1.56] text-[var(--color-ink)]/62">{post.excerpt}</p>}
-
-      {post.author && (
-        <div class="mt-10 flex flex-wrap items-center gap-4 pb-11">
-          {post.author.headshots?.[0] ? (
-            <img src={urlFor(post.author.headshots[0]).width(96).height(96).url()} alt={post.author.name} class="h-12 w-12 flex-none rounded-full object-cover" />
-          ) : (
-            <div class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-[var(--color-surface)]"></div>
-          )}
-          <div class="flex flex-col gap-1">
-            <p class="text-sm font-medium">{post.author.name}</p>
-            {post.author.role && <p class="font-mono text-[10.5px] tracking-[0.12em] text-[var(--color-ink)]/55">{post.author.role.toUpperCase()} &middot; PASCAL METHOD</p>}
-          </div>
+    <header style="padding:72px 0 40px">
+      <div class="wrap" style="display:flex;flex-direction:column;gap:24px;max-width:960px">
+        <a href="/blog" class="mono" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#55555f;text-decoration:none">← Blog</a>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+          {post.category && <span class="mono" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;background:#2b3bff;color:#f4f1ea;padding:7px 12px">{post.category}</span>}
+          <span class="mono" style="font-size:12px;letter-spacing:.08em;color:#55555f;text-transform:uppercase">{dateFmt.format(new Date(post.publishedAt))} · {minutes} min read</span>
         </div>
-      )}
-    </div>
+        <h1 class="hd h-xl" style="max-width:18ch">{post.title}</h1>
+        {post.excerpt && <p class="lead" style="color:#55555f;max-width:60ch">{post.excerpt}</p>}
+        {post.author && (
+          <div style="display:flex;align-items:center;gap:14px">
+            {post.author.headshots?.[0] && <img src={urlFor(post.author.headshots[0]).width(96).height(96).url()} alt="" width="48" height="48" style="width:48px;height:48px;border-radius:50%;object-fit:cover" />}
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-weight:600">{post.author.name}</span>
+              {post.author.role && <span class="mono" style="font-size:12px;letter-spacing:.08em;color:#55555f;text-transform:uppercase">{post.author.role} · Pascal Method</span>}
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
 
     {post.coverImage && (
-      <div class="bg-[var(--color-ink)]">
-        <div class="mx-auto max-w-6xl px-6">
-          <img src={urlFor(post.coverImage).width(1600).url()} alt={post.coverImage.alt || post.title} class="aspect-[21/9] w-full object-cover" />
-        </div>
+      <div class="wrap" style="max-width:1100px;padding-bottom:40px">
+        <img src={urlFor(post.coverImage).width(2000).height(1000).fit('crop').url()} alt={post.coverImage.alt ?? ''} style="width:100%;height:auto;display:block;border-radius:8px" />
       </div>
     )}
 
-    <div class="mx-auto flex max-w-6xl flex-wrap items-start gap-16 px-6 pt-16">
-      <!-- Sidebar -->
-      <aside class="sticky top-26 flex min-w-[200px] flex-[0_1_240px] flex-col gap-7">
-        {headings.length > 0 && (
-          <div class="flex flex-col gap-3.5">
-            <p class="font-mono text-[10px] tracking-[0.2em] text-[var(--color-ink)]/45">CONTENTS</p>
-            <div class="flex flex-col gap-2.5 border-l border-[var(--color-ink)]/14 pl-4">
-              {headings.map((h) => (
-                <a href={`#${h.id}`} class="text-[13px] leading-tight text-[var(--color-ink)]/66">{h.text}</a>
-              ))}
-            </div>
-          </div>
+    <div class="wrap" style="max-width:1100px;padding-bottom:96px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:56px;align-items:start">
+        {headings.length > 2 && (
+          <nav aria-label="In this article" style="position:sticky;top:24px;display:flex;flex-direction:column;gap:10px;order:0;max-width:260px">
+            <span class="mono" style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#55555f">In this article</span>
+            {headings.map((h) => <a href={`#${h.id}`} style="color:#0b0b0f;font-size:15px;line-height:1.4">{h.text}</a>)}
+          </nav>
         )}
-        <div class="flex flex-col gap-3">
-          <p class="font-mono text-[10px] tracking-[0.2em] text-[var(--color-ink)]/45">SHARE</p>
-          <div class="flex flex-wrap gap-2">
-            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener" class="font-mono border border-[var(--color-ink)]/20 px-3 py-2 text-[10px] tracking-[0.1em] text-[var(--color-ink)]/66">LINKEDIN</a>
-            <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener" class="font-mono border border-[var(--color-ink)]/20 px-3 py-2 text-[10px] tracking-[0.1em] text-[var(--color-ink)]/66">X</a>
-            <button type="button" data-copy-link={shareUrl} class="font-mono border border-[var(--color-ink)]/20 px-3 py-2 text-[10px] tracking-[0.1em] text-[var(--color-ink)]/66">COPY LINK</button>
-          </div>
+        <div style={headings.length > 2 ? 'grid-column:span 2;min-width:0;max-width:720px' : 'max-width:720px;grid-column:1 / -1'}>
+          {post.keyTakeaways && post.keyTakeaways.length > 0 && (
+            <aside style="background:#c7ccff;padding:28px;margin-bottom:40px;border-radius:8px">
+              <p class="mono" style="margin:0 0 12px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#23264a">The short version</p>
+              <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:18px;line-height:1.5">
+                {post.keyTakeaways.map((k) => <li>{k}</li>)}
+              </ul>
+            </aside>
+          )}
+          <div class="prose" set:html={bodyHtml}></div>
         </div>
-      </aside>
-
-      <!-- Body -->
-      <div class="flex min-w-[300px] max-w-[720px] flex-[1_1_560px] flex-col gap-8">
-        {post.keyTakeaways && post.keyTakeaways.length > 0 && (
-          <div class="flex flex-col gap-4 border-l-4 border-[var(--color-accent)] bg-[var(--color-surface)] px-8 py-7">
-            <p class="font-mono text-[10px] tracking-[0.2em] text-[var(--color-ink)]/55">THE SHORT VERSION</p>
-            <div class="flex flex-col gap-3">
-              {post.keyTakeaways.map((point) => (
-                <div class="flex items-start gap-3.5">
-                  <span class="mt-2 h-2 w-2 flex-none bg-[var(--color-ink)]"></span>
-                  <p class="text-[16px] leading-[1.55] text-[var(--color-ink)]/78">{point}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div class="post-body flex flex-col gap-6" set:html={bodyHtml} />
-
-        {post.author && (
-          <div class="mt-2 flex flex-wrap items-start gap-6 bg-[var(--color-surface)] px-8 py-7">
-            {post.author.headshots?.[0] ? (
-              <img src={urlFor(post.author.headshots[0]).width(128).height(128).url()} alt={post.author.name} class="h-16 w-16 flex-none rounded-full object-cover" />
-            ) : (
-              <div class="h-16 w-16 flex-none rounded-full bg-[var(--color-line)]"></div>
-            )}
-            <div class="flex min-w-[240px] flex-[1_1_300px] flex-col gap-2.5">
-              <p class="text-base font-medium">{post.author.name}</p>
-              {post.author.role && <p class="font-mono text-[10.5px] tracking-[0.12em] text-[var(--color-ink)]/55">{post.author.role.toUpperCase()} &middot; PASCAL METHOD</p>}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   </article>
 
   {related.length > 0 && (
-    <section class="mx-auto max-w-6xl px-6 pt-24">
-      <div class="mb-10 flex items-center gap-3">
-        <span class="h-[5px] w-[34px] bg-[var(--color-accent)]"></span>
-        <span class="font-mono text-[11px] tracking-[0.22em] text-[var(--color-ink)]/55">KEEP READING</span>
-      </div>
-      <div class="grid gap-8 sm:grid-cols-3">
-        {related.map((p) => (
-          <a href={`/blog/${p.slug}`} class="flex flex-col gap-4.5">
-            <div class="aspect-[1200/630] bg-[var(--color-surface)]">
-              {p.coverImage && <img src={urlFor(p.coverImage).width(500).url()} alt={p.coverImage.alt || p.title} class="h-full w-full object-cover" />}
-            </div>
-            <div class="flex flex-col gap-2.5">
-              {p.category && <p class="font-mono text-[10px] tracking-[0.14em] text-[var(--color-ink)]/55">{p.category.toUpperCase()}</p>}
-              <p class="text-[21px] leading-[1.26] tracking-[-0.018em]">{p.title}</p>
-            </div>
-          </a>
-        ))}
+    <section class="t-bone sec" style="background:#f4f1ea;border-top:1px solid #d6d0c2">
+      <div class="wrap" style="display:flex;flex-direction:column;gap:32px">
+        <h2 class="hd h-m">Keep <em>reading.</em></h2>
+        <div class="g3" style="gap:32px 24px">
+          {related.map((p, i) => {
+            const t = tile(i + 1);
+            return (
+              <article style="display:flex;flex-direction:column;gap:14px">
+                <a href={`/blog/${p.slug}`} aria-label={p.title} tabindex="-1" style={`aspect-ratio:16 / 10;background:${t.bg};border-radius:8px;overflow:hidden;display:flex;align-items:flex-end;text-decoration:none;${p.coverImage ? '' : 'padding:18px'}`}>
+                  {p.coverImage ? <img src={urlFor(p.coverImage).width(800).height(500).fit('crop').url()} alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover" /> : <span class="mono" style={`font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:${t.fg}`}>{p.category}</span>}
+                </a>
+                <a href={`/blog/${p.slug}`} class="disp" style="text-decoration:none;color:#0b0b0f;font-size:22px;font-weight:600;line-height:1.25">{p.title}</a>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   )}
 
-  <section class="mt-24 bg-[var(--color-ink)] text-[var(--color-paper)]">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-16 px-6 py-22">
-      <div class="flex min-w-[280px] flex-[1_1_400px] flex-col gap-5">
-        <h2 class="max-w-lg text-[clamp(28px,3.6vw,42px)] leading-[1.14] tracking-[-0.026em]">One email a month. Only when we've learned something.</h2>
-        <p class="prose-body max-w-md text-[rgba(246,244,239,0.62)]">No roundups, no reposted platform announcements. If a month goes by without a real finding, you won't hear from us.</p>
-      </div>
-      <form class="flex min-w-[280px] flex-[0_1_420px] flex-col gap-3.5" data-newsletter>
-        <div class="flex items-stretch border-b-2 border-[var(--color-paper)]">
-          <input type="email" required placeholder="you@brand.com" class="min-w-0 flex-1 bg-transparent py-3.5 text-base text-[var(--color-paper)] outline-none" />
-          <button type="submit" class="flex-none py-3.5 pl-4 text-[11px] font-medium tracking-widest text-[var(--color-accent)]">SUBSCRIBE</button>
-        </div>
-        <p class="font-mono text-[11px] tracking-[0.06em] text-[rgba(246,244,239,0.45)]">UNSUBSCRIBE IN ONE CLICK, ALWAYS.</p>
-      </form>
+  <section class="t-blaze sec" style="background:#f4460f;color:#0b0b0f">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:24px;align-items:flex-start">
+      <h2 class="hd h-l" style="max-width:16ch">Want the math on <em>your</em> store?</h2>
+      <a class="btn btn-k" href="/contact">Get my free growth plan <span class="arw">→</span></a>
     </div>
   </section>
+  <script is:inline>
+    (function () {
+      var bar = document.querySelector('[data-progress]');
+      if (!bar) return;
+      function f() { var h = document.documentElement; var m = h.scrollHeight - h.clientHeight; bar.style.width = (m > 0 ? (h.scrollTop / m) * 100 : 0) + '%'; }
+      window.addEventListener('scroll', f, { passive: true }); f();
+    })();
+  </script>
 </Layout>
-
-<style>
-  /* H2/blockquote/etc inside the rendered Portable Text body inherit design tokens via inline styles from portableText.ts */
-  .post-body :global(figure img) {
-    max-width: 100%;
-  }
-</style>
-
-<script>
-  const bar = document.querySelector<HTMLDivElement>('[data-progress-bar]');
-  function updateProgress() {
-    if (!bar) return;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
-    bar.style.width = pct.toFixed(2) + '%';
-  }
-  window.addEventListener('scroll', updateProgress, { passive: true });
-  window.addEventListener('resize', updateProgress);
-  updateProgress();
-
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const url = btn.getAttribute('data-copy-link') ?? '';
-      await navigator.clipboard.writeText(url);
-      const original = btn.textContent;
-      btn.textContent = 'COPIED';
-      setTimeout(() => (btn.textContent = original), 1500);
-    });
-  });
-
-  document.querySelectorAll<HTMLFormElement>('[data-newsletter]').forEach((form) => {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      alert("Newsletter signup isn't connected to an email provider yet.");
-    });
-  });
-</script>

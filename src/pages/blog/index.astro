@@ -1,187 +1,126 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { sanityFetch, urlFor } from '../../lib/sanity';
-import { POSTS_QUERY } from '../../lib/queries';
-import { mockPosts } from '../../lib/mockData';
-import { readingTime } from '../../lib/portableText';
-import type { BlogPost } from '../../lib/types';
+import { urlFor } from '../../lib/sanity';
+import { getPosts, minutesFor, tile, CATEGORIES } from '../../lib/blog';
 
-const allPosts = await sanityFetch<BlogPost[]>(POSTS_QUERY, {}, mockPosts);
-const [featured, ...rest] = allPosts;
-
-const CATEGORIES = ['Measurement', 'Creative', 'Acquisition', 'Retention', 'Operations'];
-const dateFormatter = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-const ogImage = featured?.coverImage ? urlFor(featured.coverImage).width(1200).height(630).fit('crop').url() : undefined;
+const posts = await getPosts();
+const [featured, ...rest] = posts;
+const present = CATEGORIES.filter((c) => posts.some((p) => p.category === c));
+const meta = (p: any) => `${(p.author?.name ?? 'Pascal Method').toUpperCase()} · ${minutesFor(p)} MIN READ`;
+const pill = 'font-size:13px;letter-spacing:.04em;min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;cursor:pointer;';
 ---
-
-<Layout title="Journal" description="Notes on growing without guessing." image={ogImage}>
-  <!-- Hero + newsletter -->
-  <section class="border-b border-[var(--color-line)]">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-14 px-6 pt-20 pb-16">
-      <div class="flex min-w-[280px] flex-[1_1_460px] flex-col gap-6">
-        <div class="flex items-center gap-3">
-          <span class="h-[5px] w-[34px] bg-[var(--color-accent)]"></span>
-          <span class="font-mono text-[11px] tracking-[0.22em] text-[var(--color-ink)]/55">THE PASCAL METHOD JOURNAL</span>
+<Layout title="Blog" description="Playbooks, teardowns and test results from the team that runs the accounts. Written for operators, not for search engines.">
+  <section style="padding:88px 0 88px">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:40px">
+      <nav aria-label="Breadcrumb" class="mono" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#55555f;display:flex;gap:10px"><span>Resources</span><span aria-hidden="true">/</span><span style="color:#0b0b0f">Blog</span></nav>
+      <div class="g2" style="align-items:end;gap:56px">
+        <div style="display:flex;flex-direction:column;gap:28px">
+          <p class="eb" style="color:#55555f">Blog</p>
+          <h1 class="hd h-xl" style="max-width:12ch">Ecommerce growth, with the <em>math</em> shown.</h1>
         </div>
-        <h1 class="max-w-xl text-[clamp(36px,5.4vw,60px)] leading-[1.08] tracking-[-0.03em]">Notes on growing without guessing.</h1>
-        <p class="prose-body max-w-lg text-lg text-[var(--color-ink)]/62">
-          Tests we ran, things that broke, and the occasional strong opinion about measurement. Written for operators, not for the algorithm.
-        </p>
-      </div>
-      <form class="flex min-w-[280px] flex-[0_1_400px] flex-col gap-3.5 pb-1.5" data-newsletter>
-        <p class="font-mono text-[10.5px] tracking-[0.18em] text-[var(--color-ink)]/62">GET IT IN YOUR INBOX</p>
-        <div class="flex items-stretch border-b-2 border-[var(--color-ink)]">
-          <input type="email" required placeholder="you@brand.com" class="min-w-0 flex-1 bg-transparent py-3 text-[15px] outline-none" />
-          <button type="submit" class="flex-none py-3 pl-4 text-[11px] font-medium tracking-widest">SUBSCRIBE</button>
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <p class="lead" style="color:#55555f">Playbooks, teardowns and test results from the team that runs the accounts. Written for operators, not for search engines.</p>
+          <form id="newsletter" action="/contact" method="get" style="display:flex;flex-direction:column;gap:12px;max-width:560px">
+            <label for="nl-hero" class="mono" style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#55555f">Get the weekly email</label>
+            <div class="hero-form" style="display:flex">
+              <input id="nl-hero" class="fld" type="email" name="email" autocomplete="email" required placeholder="you@yourbrand.com" style="flex:1 1 auto;background:#ffffff;color:#0b0b0f;border:1px solid #85806f;border-right:0" />
+              <button type="submit" class="btn btn-o" style="height:56px">Subscribe <span class="arw">→</span></button>
+            </div>
+            <input type="hidden" name="topic" value="newsletter" />
+          </form>
         </div>
-        <p class="text-[11px] leading-relaxed text-[var(--color-ink)]/50">One email a month. No pop-ups, no drip sequence.</p>
-      </form>
-    </div>
-  </section>
-
-  <!-- Filters + search -->
-  <section class="border-b border-[var(--color-line)] bg-[var(--color-surface)]">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 px-6 py-5">
-      <div class="flex flex-wrap items-center gap-2.5" data-filter-group>
-        <button type="button" data-filter="all" class="filter-pill is-active font-mono px-[15px] py-2 text-[10.5px] tracking-[0.13em]">ALL</button>
-        {CATEGORIES.map((cat) => (
-          <button type="button" data-filter={cat} class="filter-pill font-mono px-[15px] py-2 text-[10.5px] tracking-[0.13em]">{cat.toUpperCase()}</button>
-        ))}
-      </div>
-      <div class="flex min-w-[180px] items-center gap-2.5 border-b border-[var(--color-ink)]/25 pb-1.5">
-        <span class="h-[11px] w-[11px] flex-none rounded-full border-[1.5px] border-[var(--color-ink)]/50"></span>
-        <input type="search" data-search placeholder="Search the journal" class="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none" />
       </div>
     </div>
   </section>
 
-  <!-- Featured -->
-  {featured && (
-    <section class="mx-auto max-w-6xl px-6 pt-18">
-      <a href={`/blog/${featured.slug}`} class="flex flex-wrap items-center gap-14 border-b border-[var(--color-ink)]/12 pb-16">
-        <div class="aspect-[1200/630] min-w-[280px] flex-[1_1_480px] bg-[var(--color-surface)]">
-          {featured.coverImage && <img src={urlFor(featured.coverImage).width(900).url()} alt={featured.coverImage.alt || featured.title} class="h-full w-full object-cover" />}
+  {!featured && (
+    <section class="t-bone" style="background:#f4f1ea;padding:0 0 96px">
+      <div class="wrap">
+        <div style="border:1px solid #d6d0c2;border-radius:8px;padding:56px 40px;background:#fff;display:flex;flex-direction:column;gap:16px;max-width:720px">
+          <p class="eb" style="color:#55555f">Coming soon</p>
+          <h2 class="hd h-m">The first articles are <em>on the way.</em></h2>
+          <p class="lead" style="color:#55555f">Subscribe above and we will email you when they land. In the meantime, see the work.</p>
+          <a class="btn btn-o" href="/results" style="align-self:flex-start">See the results <span class="arw">→</span></a>
         </div>
-        <div class="flex min-w-[280px] flex-[1_1_380px] flex-col gap-5">
-          <div class="flex items-center gap-2.5">
-            <span class="font-mono bg-[var(--color-accent)] px-[11px] py-1.5 text-[9.5px] tracking-[0.14em] text-white">FEATURED</span>
-            {featured.category && <span class="font-mono text-[10px] tracking-[0.14em] text-[var(--color-ink)]/55">{featured.category.toUpperCase()}</span>}
-          </div>
-          <h2 class="text-[clamp(28px,3.4vw,40px)] leading-[1.14] tracking-[-0.026em]">{featured.title}</h2>
-          <p class="prose-body max-w-lg text-[var(--color-ink)]/62">{featured.excerpt}</p>
-          <div class="font-mono flex items-center gap-3 text-[11px] tracking-[0.1em] text-[var(--color-ink)]/55">
-            {featured.author && <span>{featured.author.name.toUpperCase()}</span>}
-            <span class="text-[var(--color-ink)]/30">·</span>
-            <span>{readingTime(featured.body)} MIN READ</span>
-          </div>
-        </div>
-      </a>
+      </div>
     </section>
   )}
 
-  <!-- Post list -->
-  <section class="mx-auto max-w-6xl px-6">
-    <div data-post-list>
-      {rest.map((post, i) => (
-        <a
-          href={`/blog/${post.slug}`}
-          data-post-card
-          data-category={post.category ?? ''}
-          data-search-text={`${post.title} ${post.excerpt}`.toLowerCase()}
-          class={`flex flex-wrap items-center gap-10 border-b border-[var(--color-ink)]/12 py-11 ${i >= 6 ? 'hidden' : ''}`}
-        >
-          <div class="aspect-[1200/630] min-w-[220px] flex-[0_1_300px] bg-[var(--color-surface)]">
-            {post.coverImage && <img src={urlFor(post.coverImage).width(600).url()} alt={post.coverImage.alt || post.title} class="h-full w-full object-cover" />}
-          </div>
-          <div class="flex min-w-[260px] flex-[1_1_340px] flex-col gap-3.5">
-            {post.category && <p class="font-mono text-[10px] tracking-[0.14em] text-[var(--color-ink)]/55">{post.category.toUpperCase()}</p>}
-            <h3 class="text-[clamp(21px,2.4vw,27px)] leading-[1.24] tracking-[-0.02em]">{post.title}</h3>
-            <p class="prose-body max-w-lg text-[15px] text-[var(--color-ink)]/62">{post.excerpt}</p>
-            <div class="font-mono flex items-center gap-3 text-[11px] tracking-[0.1em] text-[var(--color-ink)]/55">
-              {post.author && <span>{post.author.name.toUpperCase()}</span>}
-              <span class="text-[var(--color-ink)]/30">·</span>
-              <span>{readingTime(post.body)} MIN READ</span>
-            </div>
+  {featured && (
+    <section class="t-bone" style="background:#f4f1ea;padding:0 0 96px">
+      <div class="wrap">
+        <a href={`/blog/${featured.slug}`} style="text-decoration:none;color:#f4f1ea;background:#0b0b0f;border-radius:8px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+          {featured.coverImage ? (
+            <img src={urlFor(featured.coverImage).width(1000).height(700).fit('crop').url()} alt={featured.coverImage.alt ?? ''} style="width:100%;height:100%;min-height:360px;object-fit:cover;display:block" />
+          ) : (
+            <div aria-hidden="true" style="min-height:360px;background:#2b3bff;padding:28px;display:flex;align-items:flex-end"><span class="mono" style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#dde0ff">Featured{featured.category ? ` · ${featured.category}` : ''}</span></div>
+          )}
+          <div style="padding:48px;display:flex;flex-direction:column;gap:20px;justify-content:center">
+            <span class="disp" style="font-size:clamp(30px,3vw,42px);font-weight:600;letter-spacing:-.02em;line-height:1.1">{featured.title}</span>
+            {featured.excerpt && <span style="font-size:17px;color:#a3a3ad">{featured.excerpt}</span>}
+            <span class="mono" style="font-size:12px;letter-spacing:.06em;color:#a3a3ad">{meta(featured)}</span>
+            <span class="lk" style="color:#c7ccff;align-self:flex-start">Read the article <span class="arw">→</span></span>
           </div>
         </a>
-      ))}
-    </div>
-    {rest.length === 0 && <p class="py-16 text-[var(--color-ink)]/60">No other posts yet.</p>}
-    {rest.length > 6 && (
-      <div class="flex justify-center py-16">
-        <button type="button" data-load-more class="border-[1.5px] border-[var(--color-ink)] px-8 py-[17px] text-[11.5px] font-medium tracking-[0.14em]">LOAD MORE</button>
       </div>
-    )}
-  </section>
+    </section>
+  )}
 
-  <!-- Newsletter CTA -->
-  <section class="bg-[var(--color-ink)] text-[var(--color-paper)]">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-16 px-6 py-22">
-      <div class="flex min-w-[280px] flex-[1_1_400px] flex-col gap-5">
-        <h2 class="max-w-lg text-[clamp(28px,3.6vw,42px)] leading-[1.14] tracking-[-0.026em]">One email a month. Only when we've learned something.</h2>
-        <p class="prose-body max-w-md text-[rgba(246,244,239,0.62)]">No roundups, no reposted platform announcements. If a month goes by without a real finding, you won't hear from us.</p>
-      </div>
-      <form class="flex min-w-[280px] flex-[0_1_420px] flex-col gap-3.5" data-newsletter>
-        <div class="flex items-stretch border-b-2 border-[var(--color-paper)]">
-          <input type="email" required placeholder="you@brand.com" class="min-w-0 flex-1 bg-transparent py-3.5 text-base text-[var(--color-paper)] outline-none" />
-          <button type="submit" class="flex-none py-3.5 pl-4 text-[11px] font-medium tracking-widest text-[var(--color-accent)]">SUBSCRIBE</button>
+  {rest.length > 0 && (
+    <section class="t-bone sec" style="background:#f4f1ea;border-top:1px solid #d6d0c2">
+      <div class="wrap" style="display:flex;flex-direction:column;gap:40px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+          <h2 class="hd h-m">Latest <em>articles.</em></h2>
+          {present.length > 0 && (
+            <div role="group" aria-label="Filter articles by topic" style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="mono" data-cat="All" aria-pressed="true" style={pill + 'border:1px solid #0b0b0f;background:#0b0b0f;color:#f4f1ea'}>All</button>
+              {present.map((c) => <button type="button" class="mono" data-cat={c} aria-pressed="false" style={pill + 'border:1px solid #85806f;background:transparent;color:#0b0b0f'}>{c}</button>)}
+            </div>
+          )}
         </div>
-        <p class="font-mono text-[11px] tracking-[0.06em] text-[rgba(246,244,239,0.45)]">UNSUBSCRIBE IN ONE CLICK, ALWAYS.</p>
-      </form>
+        <div class="g3" style="gap:40px 24px">
+          {rest.map((p, i) => {
+            const t = tile(i + 1);
+            return (
+              <article data-cat={p.category ?? ''} style="display:flex;flex-direction:column;gap:14px">
+                <a href={`/blog/${p.slug}`} aria-label={p.title} tabindex="-1" style={`aspect-ratio:16 / 10;background:${t.bg};border-radius:8px;overflow:hidden;display:flex;align-items:flex-end;text-decoration:none;${p.coverImage ? '' : 'padding:18px'}`}>
+                  {p.coverImage ? <img src={urlFor(p.coverImage).width(800).height(500).fit('crop').url()} alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" /> : <span class="mono" style={`font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:${t.fg}`}>{p.category}</span>}
+                </a>
+                <a href={`/blog/${p.slug}`} class="disp" style="text-decoration:none;color:#0b0b0f;font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.25">{p.title}</a>
+                <span class="mono" style="font-size:12px;letter-spacing:.06em;color:#55555f">{meta(p)}</span>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="t-blaze sec" style="background:#f4460f;color:#0b0b0f">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:24px;align-items:flex-start">
+      <h2 class="hd h-l" style="max-width:16ch">Want the math on <em>your</em> store?</h2>
+      <p class="lead">Get a free growth plan: where your next dollar earns the most, in plain numbers.</p>
+      <a class="btn btn-k" href="/contact">Get my plan <span class="arw">→</span></a>
     </div>
   </section>
+
+  <script is:inline>
+    (function () {
+      var btns = document.querySelectorAll('button[data-cat]');
+      var cards = document.querySelectorAll('article[data-cat]');
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var c = b.getAttribute('data-cat');
+          btns.forEach(function (o) {
+            var on = o === b;
+            o.setAttribute('aria-pressed', on ? 'true' : 'false');
+            o.style.background = on ? '#0b0b0f' : 'transparent';
+            o.style.color = on ? '#f4f1ea' : '#0b0b0f';
+            o.style.borderColor = on ? '#0b0b0f' : '#85806f';
+          });
+          cards.forEach(function (a) { a.style.display = c === 'All' || a.getAttribute('data-cat') === c ? '' : 'none'; });
+        });
+      });
+    })();
+  </script>
 </Layout>
-
-<style>
-  .filter-pill {
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    color: rgba(0, 0, 0, 0.66);
-  }
-  .filter-pill.is-active {
-    background: var(--color-ink);
-    color: var(--color-paper);
-    border-color: var(--color-ink);
-  }
-</style>
-
-<script>
-  // Category filter + search, all client-side since the full post list is already on the page.
-  const pills = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  const cards = document.querySelectorAll<HTMLAnchorElement>('[data-post-card]');
-  const searchInput = document.querySelector<HTMLInputElement>('[data-search]');
-  const loadMoreBtn = document.querySelector<HTMLButtonElement>('[data-load-more]');
-  let activeCategory = 'all';
-
-  function applyFilters() {
-    const query = (searchInput?.value ?? '').trim().toLowerCase();
-    cards.forEach((card) => {
-      const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
-      const matchesSearch = !query || (card.dataset.searchText ?? '').includes(query);
-      card.classList.toggle('hidden', !(matchesCategory && matchesSearch));
-    });
-  }
-
-  pills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      activeCategory = pill.dataset.filter ?? 'all';
-      pills.forEach((p) => p.classList.toggle('is-active', p === pill));
-      applyFilters();
-    });
-  });
-
-  searchInput?.addEventListener('input', applyFilters);
-
-  loadMoreBtn?.addEventListener('click', () => {
-    cards.forEach((card) => card.classList.remove('hidden'));
-    applyFilters();
-    loadMoreBtn.style.display = 'none';
-  });
-
-  document.querySelectorAll<HTMLFormElement>('[data-newsletter]').forEach((form) => {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      // Placeholder until a real email provider (Mailchimp, ConvertKit, etc.) is connected.
-      alert("Newsletter signup isn't connected to an email provider yet.");
-    });
-  });
-</script>
