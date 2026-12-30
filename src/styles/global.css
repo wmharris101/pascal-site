@@ -133,3 +133,9 @@ html{scroll-behavior:smooth}
 .rating-bar .btn{grid-column:1 / -1;justify-self:start}
 .btn{white-space:normal;text-align:center}
 }
+
+/* Review carousel (homepage results) and flipped feature rows (software) */
+.quotes{display:grid;grid-auto-flow:column;grid-auto-columns:calc(50% - 12px);gap:24px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:8px;align-items:stretch}
+.quotes>*{scroll-snap-align:start;min-width:0}
+@media (max-width:1000px){.quotes{grid-auto-columns:88%}}
+@media (min-width:1001px){.flip>:first-child{order:2}}
