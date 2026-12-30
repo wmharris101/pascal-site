@@ -1,7 +1,7 @@
 ---
 import { SITE } from '../lib/site';
 const services = [
-  ['Growth strategy','/services/growth-strategy'],['Incrementality testing','/services/incrementality-testing'],['Paid search','/services/paid-search'],
+  ['Growth strategy','/services/growth-strategy'],['Incrementality testing','/services/incrementality-testing'],['Paid search','/services/paid-search'],['YouTube ads','/services/youtube-ads'],
   ['Paid social','/services/paid-social'],['Amazon management','/services/amazon-management'],['SEO','/services/seo'],['GEO','/services/geo'],
   ['Performance creative','/services/performance-creative'],['Influencer management','/services/influencer-management'],
   ['TikTok affiliate management','/services/tiktok-affiliate-management'],['CRO & landing pages','/services/cro-landing-pages'],
@@ -9,7 +9,7 @@ const services = [
 ];
 const company = [['About','/team'],['The Pascal Method','/#method'],['Case studies','/results'],['Team','/team'],['Careers','/careers'],['Charitable partners','/charities'],['Software','/ai-tools'],['All services','/services']];
 const resources = [['Blog','/blog'],['Podcasts','/podcasts'],['Guides','/guides'],['Courses','/courses'],['Events','/events'],['AI tools','/ai-tools'],['PE & VC partners','/pe-vc'],['Free growth plan','/contact']];
-const badges = ['Google Premier Partner','Meta Business Partner','TikTok Partner','Amazon Ads Partner','Klaviyo Partner','Clutch 5.0','Inc. Best Workplaces'];
+const badges = ['Google Premier Partner','Meta Business Partner','TikTok Partner','Amazon Ads Partner','Klaviyo Partner','Clutch 5.0'];
 const icons: Record<string,string> = {
   linkedin: '<rect x="1.5" y="1.5" width="15" height="15"></rect><path d="M5.5 8v5M5.5 5.2v.1M8.5 13V8M8.5 10.5c0-1.6 1-2.5 2.2-2.5s1.8.9 1.8 2.3V13"></path>',
   instagram: '<rect x="1.5" y="1.5" width="15" height="15" rx="4"></rect><circle cx="9" cy="9" r="3.4"></circle><circle cx="13.3" cy="4.7" r=".6"></circle>',
@@ -41,7 +41,7 @@ const legal = [['Privacy policy', SITE.legal.privacy],['Terms', SITE.legal.terms
         <span class="mono" style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#55555f;margin-bottom:4px">Resources</span>
         {resources.map(([l, h]) => <a class="ftlink" href={h}>{l}</a>)}
       </nav>
-      <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="ft-offices" style="display:flex;flex-direction:column;gap:12px;min-width:0">
         <span class="mono" style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#55555f;margin-bottom:4px">Offices</span>
         {SITE.offices.map((o) => (
           <span style="font-size:15px;line-height:1.5">{o.city}{o.line && <><br /><span style="color:#55555f">{o.line}</span></>}</span>
@@ -64,7 +64,7 @@ const legal = [['Privacy policy', SITE.legal.privacy],['Terms', SITE.legal.terms
       )}
     </div>
     <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:#55555f">
-      <span>© {new Date().getFullYear()} Pascal Method LLC. Elumynt and OMG Commerce are Pascal Method companies.</span>
+      <span>© <span data-year>{Math.max(new Date().getFullYear(), 2027)}</span> Pascal Method LLC. Elumynt and OMG Commerce are Pascal Method companies.</span>
       {legal.length > 0 && (
         <div style="display:flex;gap:24px;flex-wrap:wrap">
           {legal.map(([l, h]) => <a class="ftlink" href={h} style="font-size:14px">{l}</a>)}
@@ -73,3 +73,4 @@ const legal = [['Privacy policy', SITE.legal.privacy],['Terms', SITE.legal.terms
     </div>
   </div>
 </footer>
+<script is:inline>(function(){var y=new Date().getFullYear();if(y>=2027){document.querySelectorAll('[data-year]').forEach(function(e){e.textContent=y;});}})();</script>

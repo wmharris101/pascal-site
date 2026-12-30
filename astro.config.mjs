@@ -13,7 +13,6 @@ export default defineConfig({
     '/about': '/team',
     '/services/google-ads': '/services/paid-search',
     '/services/google-shopping-ads': '/services/paid-search',
-    '/services/youtube-ads': '/services/paid-search',
     '/services/facebook-ads': '/services/paid-social',
     '/services/tiktok-ads': '/services/paid-social',
     '/services/advertising-for-amazon': '/services/amazon-management',
