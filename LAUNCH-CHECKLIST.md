@@ -195,3 +195,6 @@ Run `npm run build && npm run placeholders` any time to see what is left. When i
        [REMOTE · US]
 
     175 placeholders left.
+
+## Review feedback (Chris Brewer, Dec 29 2026)
+Full triage lives in the Project doc `claude/site-feedback-log.md`. Fixed in code: sideways scroll on phones (footer email), Offices column, analytics KPI tiles, podcast card title, brand-logo cell clipping, video-testimonial row, Clutch rating bar, footer year (2027, auto-updates), "See the creative work" link now goes to /services/performance-creative. Still waiting on inputs: every [..] placeholder (run `npm run placeholders`), real client logos, Clutch review excerpts, podcast durations, team photos, Inc. years, [period] on case-study cards, creative case studies.
