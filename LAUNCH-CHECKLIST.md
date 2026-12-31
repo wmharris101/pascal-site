@@ -205,3 +205,20 @@ Full list and status in the Project doc `claude/site-feedback-log.md` (Round 3).
 
 ## Review feedback (Brett Curry, answers of Dec 31 2026)
 Details in the Project doc `claude/site-feedback-log.md` (Round 3b). Done: 12 brand logos (9 real files, 3 still typed wordmarks), Amazon and RTIC result cards, podcasts before the final CTA, Amazon page rewritten as full-channel, Springfield address, "4× Inc. Best Workplaces" on Team, Careers, menu, footer and homepage, Microsoft placeholder badge removed, Paid Search proof stat now Natural Dog Company. Still waiting on: hero `$[XX]M` (Jeff), a paid social case study and its period, logo files for OROS, LuckyScent and Live Bearded, real winning ads (Peter), Microsoft badge (Brett), Peter Ogden's colors.
+
+## Team photos (Dec 31 2026)
+- Placeholder tiles on the homepage (6), Team page (4) and Careers page (3) now use summit photos in `public/team/` (2021 river, 2023 climbing wall and workshop, 2025 birthday and meeting room, 2026 game show and ballgame).
+- Assumed OK for now: get explicit OK from the people pictured before launch (William will show them once the site is up).
+- Still placeholders: the three partner portraits on the Team page (Brett, William, Jeff).
+
+## Logo swap + more team photos (Dec 31 2026)
+- Old stepped-bars mark removed everywhere: home page orange CTA graphic (now circle PM mark), analytics mock-up header icon (circle P), favicon.svg / favicon.ico / apple-touch-icon.png (white circle P on cobalt).
+- New files: public/brand/pm-mark-circle-{p,pm}-{black,white}.svg (designer's outlined circle marks).
+- Team photos added to: Contact (beside form), Services index (band above footer CTA), Results (band above footer CTA).
+- Partner headshots (Brett, William, Jeff, Chris) supplied by William and placed on /team/ (cropped 4:5 from 800x800 originals; no upscaling needed).
+- After deploy: hard-refresh and check the browser-tab icon (favicons are cached aggressively; may need a private window).
+
+## Team grid (Dec 31 2026)
+- "The people on your account" grid now shows the 20 Elumynt team members (photos and titles from elumynt.com/team). William and Jeff are in the Partners row above, so they are not repeated.
+- Still to add: the OMG team (waiting on the list from Brett).
+- Get explicit OK from each person to appear on the new site (assumed OK for now).
