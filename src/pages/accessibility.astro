@@ -1,0 +1,25 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { SITE } from '../lib/site';
+---
+<LegalPage title="Accessibility statement" description="Our commitment to making the Pascal Method website usable by everyone, and how to tell us about a problem.">
+  <p>Pascal Method wants everyone to be able to use this site, including people who use screen readers, keyboards, voice control, magnification or other assistive technology.</p>
+
+  <h2>Our goal</h2>
+  <p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA. Steps we take include:</p>
+  <ul>
+    <li>Using real headings, landmarks, links and buttons so the page structure is clear to assistive technology.</li>
+    <li>Making every interactive element usable with a keyboard, with a visible focus indicator.</li>
+    <li>Keeping text contrast and sizes readable, and letting the layout adapt from phones to large screens.</li>
+    <li>Adding text alternatives to meaningful images and hiding decorative ones.</li>
+    <li>Respecting your device's reduced-motion setting where we use animation.</li>
+  </ul>
+
+  <h2>Known limits</h2>
+  <p>We are still improving the site. Some third-party content, such as embedded podcast players and videos, and some older documents may not meet every guideline. If something does not work for you, we want to know.</p>
+
+  <h2>Tell us about a problem</h2>
+  <p>If you have trouble using any part of the site or need information in another format, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with the page address and a short description of the problem and the tool you use. We aim to reply within two business days and to fix issues or offer another way to get what you need as soon as we can.</p>
+
+  <p>Pascal Method LLC<br />{SITE.offices[0].line}, {SITE.offices[0].city}</p>
+</LegalPage>

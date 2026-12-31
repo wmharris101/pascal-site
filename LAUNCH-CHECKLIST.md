@@ -222,3 +222,22 @@ Details in the Project doc `claude/site-feedback-log.md` (Round 3b). Done: 12 br
 - "The people on your account" grid now shows the 20 Elumynt team members (photos and titles from elumynt.com/team). William and Jeff are in the Partners row above, so they are not repeated.
 - Still to add: the OMG team (waiting on the list from Brett).
 - Get explicit OK from each person to appear on the new site (assumed OK for now).
+
+## Logo grid (Dec 31 2026, 1:36 PM)
+- Dropped FIXD and Live Bearded from the home logo grid; added Tumble and Helix as text marks (real logo files still needed).
+- Live Bearded is still used as a case study (+78%) on Results, Services and YouTube Ads: confirm with Brett.
+
+## Legal pages, Clutch, podcast stats (Dec 31 2026, 1:55 PM)
+- NEW drafted pages (lawyer to review live): /privacy, /terms, /accessibility, /cookies. Footer links turned on in src/lib/site.ts. They name "Pascal Method LLC", Stillwater MN address, Minnesota governing law, hello@pascalmethod.com. Confirm entity name, state and the two-business-day accessibility reply promise.
+- Cookie page button calls CookieYes (revisitCkyConsent). Check it opens the banner on the live site.
+- Clutch: set clutchUrl to the Elumynt profile (OMG: clutch.co/profile/omg-commerce). Two placeholder reviews replaced with real OMG Clutch reviews. Review counts updated to 26 (OMG 16, Elumynt 10).
+- Up Arrow: 5.0 Apple Podcasts rating, 150+ episodes (Apple 156, Listen Notes 157 as of Dec 2026).
+- Careers: Glassdoor line (5.0, 17 reviews, 100% recommend). Team quotes still need real people.
+- Removed the Elumynt Minnesota charity placeholder (William: charities are OMG's).
+
+## Dec 31 (afternoon) batch
+- Home analytics mock-up: contribution margin line now hovers around 28.6% with day-to-day noise; daily revenue bars show a weekly pattern plus a promo spike. Still labelled "Sample data".
+- Podcasts: real Apple cover art (public/podcasts/up-arrow.jpg, ecommerce-evolution.jpg) on Home and /podcasts. Apple / Spotify / YouTube buttons now link to each show (open in a new tab).
+- Results: removed the river group photo band.
+- Team: 14 OMG people added as initial tiles (no headshots yet). TODO: get headshots from Brett, confirm who to show (org chart has 41 people, 25 contractors), and delete tiles marked data-needs-photo that have no photo by launch.
+- TODO: eCommerce Evolution + Up Arrow episode minutes still "[XX] MIN" on some rows (ask Brett / pull from Apple).

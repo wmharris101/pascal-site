@@ -1,0 +1,38 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { SITE } from '../lib/site';
+---
+<LegalPage title="Cookie policy" description="Which cookies the Pascal Method website uses, why, and how to change your choices.">
+  <p>Cookies are small files a website stores in your browser. We use as few as we can. This page explains what they do and how to change your choices.</p>
+
+  <p><button type="button" id="cookie-prefs" class="btn btn-o" style="cursor:pointer">Change cookie settings</button></p>
+  <p id="cookie-fallback" hidden>The cookie banner has not loaded in this browser. Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we will help, or clear cookies for this site in your browser settings.</p>
+
+  <h2>Cookies we use</h2>
+  <h3>Necessary</h3>
+  <p>These make the site work and remember your cookie choices. They cannot be switched off.</p>
+  <ul>
+    <li><strong>cookieyes-consent</strong> (CookieYes): stores your consent choices. Lasts up to one year.</li>
+  </ul>
+  <h3>Analytics</h3>
+  <p>These help us understand how the site is used. They run only if you allow analytics where the law requires your consent.</p>
+  <ul>
+    <li><strong>_ga</strong> and <strong>_ga_*</strong> (Google Analytics): distinguish visitors and sessions and count page views. Last up to two years.</li>
+  </ul>
+  <h3>Marketing</h3>
+  <p>We do not currently use advertising or retargeting cookies. If that changes, they will be switched off until you opt in and this page will list them.</p>
+
+  <h2>Other controls</h2>
+  <ul>
+    <li>Most browsers let you block or delete cookies. Blocking necessary cookies may stop parts of the site from working.</li>
+    <li>You can opt out of Google Analytics across all sites with <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google's browser add-on</a>.</li>
+  </ul>
+  <p>See our <a href="/privacy">privacy policy</a> for how we handle personal information.</p>
+
+  <script is:inline>
+    document.getElementById('cookie-prefs').addEventListener('click', function () {
+      if (typeof window.revisitCkyConsent === 'function') { window.revisitCkyConsent(); }
+      else { document.getElementById('cookie-fallback').hidden = false; }
+    });
+  </script>
+</LegalPage>
