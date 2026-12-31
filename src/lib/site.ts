@@ -8,7 +8,7 @@ export const SITE = {
   email: 'hello@pascalmethod.com',
   offices: [
     { city: 'Stillwater, MN', line: '1015 Olive St. W.' },
-    { city: 'Springfield, MO', line: '' }, // street address still to add
+    { city: 'Springfield, MO', line: '405 N Jefferson Ave, Suite 1064, 65806' },
   ],
   // Leave a URL empty and its icon is hidden in the footer.
   social: {

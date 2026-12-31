@@ -202,3 +202,6 @@ Full triage lives in the Project doc `claude/site-feedback-log.md`. Fixed in cod
 ## Review feedback (Brett Curry, Dec 30 2026)
 Full list and status in the Project doc `claude/site-feedback-log.md` (Round 3). Done in code: new homepage order and copy, new YouTube Ads page, Paid Search updates, menu changes. Still waiting on inputs: dollar metric (`$[XX]M`), Amazon, RTIC and paid-social case studies, real brand logo files, real winning ads, Microsoft/Bing partner badge, Peter Ogden's brand colors, Inc. Best Workplaces decision for the Team and Careers pages.
 
+
+## Review feedback (Brett Curry, answers of Dec 31 2026)
+Details in the Project doc `claude/site-feedback-log.md` (Round 3b). Done: 12 brand logos (9 real files, 3 still typed wordmarks), Amazon and RTIC result cards, podcasts before the final CTA, Amazon page rewritten as full-channel, Springfield address, "4× Inc. Best Workplaces" on Team, Careers, menu, footer and homepage, Microsoft placeholder badge removed, Paid Search proof stat now Natural Dog Company. Still waiting on: hero `$[XX]M` (Jeff), a paid social case study and its period, logo files for OROS, LuckyScent and Live Bearded, real winning ads (Peter), Microsoft badge (Brett), Peter Ogden's colors.
