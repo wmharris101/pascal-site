@@ -87,7 +87,11 @@ export interface CaseStudy {
 export interface PressItem {
   _id: string;
   title: string;
+  kind?: 'mention' | 'interview' | 'podcast' | 'award' | 'byline';
   publication?: string;
+  author?: string;
+  summary?: string;
+  thumbnail?: any;
   publisherLogo?: any;
   externalUrl: string;
   publishedAt?: string;

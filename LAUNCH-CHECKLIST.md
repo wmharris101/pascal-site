@@ -268,3 +268,14 @@ New items to confirm before launch:
 - [ ] Everything on the old pages comes across, including sponsor blurbs and the "Past guests include…" list (only bare divider lines are dropped). The episode's web address is set to the old website's address, so the old sites can later redirect 1-to-1: `elumynt.com/podcast/<slug>` -> `/podcast/up-arrow-podcast/<slug>` and `omgcommerce.com/ecommerce-evolution-podcast/<slug>` -> `/podcast/ecommerce-evolution-podcast/<slug>`.
 - [ ] One-time migration: once it's done, new episodes are created in the Studio and the importer/enrich scripts are no longer needed.
 - [ ] Episode pages now fetch their show notes and transcript one episode at a time (see `getEpisodeDetail` in `src/lib/podcasts.ts`), so the list pages stay light with hundreds of episodes.
+
+## Press page (Jan 1, 2027)
+
+- [ ] New page: /press, linked from the Resources menu and the footer. It reads Press Items from Sanity (type, publication, author, summary, image, link, date). Filter buttons appear for whichever types exist (Featured, Interviews, Podcasts, Awards, Written by us).
+- [ ] Studio: Press Item has new fields (Type, Author, Short summary, Image). Run `npx sanity deploy` and `npx sanity schema deploy` from the studio folder after merging.
+- [ ] One-time import of the 25 linked items from the Elumynt Webflow press collection: `npm run import:press -- --dry-run`, then `npm run import:press`. Copies each item's link, date, summary and image. Safe to run again (skips items already in Sanity).
+- [ ] Left out on purpose: 4 old placeholder entries in the Webflow press collections that have no link or article ("10 Golden Rules Of Personal Branding", a second copy of "The Advanced Guide to Email Marketing for Ecommerce", "2Inspire Series – Interview with William Harris", and the Spanish "Amazon reina en medio del COVID-19…"). Add the last two in the Studio if you have real links.
+- [ ] Dates came from the old CMS and a few look unreliable (for example the Flowbox and FE International dates); the old page did not display them. Items with no date list last.
+- [ ] Press inquiries point to hello@pascalmethod.com (SITE.email). Create a press@ alias and change it in `src/pages/press/index.astro` if wanted.
+- [ ] The old Elumynt press page also showed a logo row (Forbes, Entrepreneur, Inc, Unbounce, Shopify Plus) with no linked articles. Not copied; confirm each claim before adding a "As featured in" row.
+- [ ] Guest podcast appearances and other mentions of the founders go in as Press Items with Type = Podcast appearance / Interview. Nothing has been added beyond the Elumynt list yet.

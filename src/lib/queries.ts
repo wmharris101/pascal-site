@@ -115,10 +115,14 @@ export const CASE_STUDY_BY_SLUG_QUERY = /* groq */ `
 `;
 
 export const PRESS_QUERY = /* groq */ `
-  *[_type == "pressItem"] | order(publishedAt desc) {
+  *[_type == "pressItem"] | order(publishedAt desc, _createdAt desc) {
     _id,
     title,
+    kind,
     publication,
+    author,
+    summary,
+    thumbnail,
     publisherLogo,
     externalUrl,
     publishedAt
