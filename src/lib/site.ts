@@ -4,7 +4,7 @@ export const SITE = {
   url: 'https://www.pascalmethod.com',
   tagline: 'We already did the math.',
   description:
-    'Pascal Method is a performance marketing agency for ecommerce brands: paid social, Google, YouTube, Amazon and performance creative, held to profit instead of platform ROAS.',
+    'Pascal Method is a performance marketing agency that works as an extension of your team. We plan, test, model and repeat across paid social, Google, YouTube, Amazon and creative, held to profit instead of platform ROAS.',
   email: 'hello@pascalmethod.com',
   offices: [
     { city: 'Stillwater, MN', line: '1015 Olive St. W.' },
@@ -19,8 +19,8 @@ export const SITE = {
     x: '',
   },
   // Leave empty and the link is hidden until the page exists.
-  legal: { privacy: '', terms: '', accessibility: '', cookies: '' },
-  clutchUrl: '',
+  legal: { privacy: '/privacy', terms: '/terms', accessibility: '/accessibility', cookies: '/cookies' },
+  clutchUrl: 'https://clutch.co/profile/elumynt', // Elumynt profile for now; OMG's is https://clutch.co/profile/omg-commerce
   // Tracking. GTM container for www.pascalmethod.com. GA4 (G-XV2LCBQN09) is added as a tag inside Tag Manager, not here.
   gtmId: 'GTM-MLQFLQR8',
   // Where lead forms POST (JSON). Leave empty and forms fall back to opening a pre-filled email.

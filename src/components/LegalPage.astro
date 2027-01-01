@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+interface Props { title: string; description: string; eyebrow?: string; updated?: string }
+const { title, description, eyebrow = 'Legal', updated = 'December 31, 2026' } = Astro.props;
+---
+<Layout title={title} description={description}>
+  <section style="padding:112px 0 56px">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:20px;max-width:860px">
+      <p class="eb" style="color:#55555f">{eyebrow}</p>
+      <h1 class="hd h-xl" style="max-width:none">{title}</h1>
+      <p class="mono" style="margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#55555f">Last updated {updated}</p>
+    </div>
+  </section>
+  <section style="padding:0 0 128px">
+    <div class="wrap" style="max-width:860px">
+      <div class="prose"><slot /></div>
+    </div>
+  </section>
+</Layout>
