@@ -29,24 +29,46 @@ export interface BlogPost {
   publishedAt: string;
 }
 
+export interface ListenLink {
+  platform: string;
+  url: string;
+}
+
 export interface PodcastShow {
-  _id: string;
+  _id?: string;
   title: string;
   slug: string;
+  hostName?: string;
+  tagline?: string;
   description?: string;
   coverArt?: any;
+  coverArtUrl?: string;
+  listenLinks?: ListenLink[];
+  order?: number;
 }
 
 export interface PodcastEpisode {
   _id: string;
   title: string;
   slug: string;
-  description: string;
+  description?: string;
   episodeNumber?: number;
+  category?: string;
+  audioUrl?: string;
   audioEmbedUrl?: string;
+  youtubeUrl?: string;
+  durationSeconds?: number;
   coverImage?: any;
+  coverImageUrl?: string;
+  keyTakeaways?: string[];
+  body?: any; // Portable Text
+  transcript?: string;
+  guestName?: string;
+  guestRole?: string;
+  guestBio?: string;
+  guestPhoto?: any;
   publishedAt: string;
-  show?: { title: string; slug: string };
+  showSlug: string;
 }
 
 export interface CaseStudy {

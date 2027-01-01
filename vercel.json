@@ -1,6 +1,9 @@
 {
   "redirects": [
-    { "source": "/case-studies/:slug", "destination": "/results", "permanent": true },
-    { "source": "/podcast/:show", "destination": "/podcasts", "permanent": true }
+    {
+      "source": "/case-studies/:slug",
+      "destination": "/results",
+      "permanent": true
+    }
   ]
 }

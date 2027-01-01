@@ -252,3 +252,11 @@ New items to confirm before launch:
 - PE/VC page: Amazon Ads Partner badge unverified.
 - Home meta description is longer than 160 characters; consider trimming.
 - Ecommerce wording tab: items marked "or keep" / "ask first" were left unchanged.
+
+## Podcasts in Sanity (Jan 1, 2027)
+- New pages: /podcast/up-arrow-podcast, /podcast/ecommerce-evolution-podcast and one page per episode (/podcast/<show>/<episode-slug>). The old redirect of /podcast/<anything> to /podcasts was removed from vercel.json.
+- Studio: podcastShow and podcastEpisode have new fields (guest, show notes, takeaways, audio/video, transcript). Run `npx sanity deploy` and `npx sanity schema deploy` from the studio folder after merging.
+- Import: `npm run import:podcasts -- --dry-run`, then without --dry-run. Needs SANITY_WRITE_TOKEN in .env on your computer. Only adds episodes that are not in Sanity yet.
+- The site reads Sanity when it builds, so redeploy on Vercel after importing or editing episodes (a Sanity webhook to a Vercel deploy hook can automate this).
+- Not verified against the live feeds (no access from the build machine): feed discovery, guest-name guessing from titles, and show-note formatting. Spot-check the first few episodes.
+- Episode pages do not have the sponsor block or timestamped chapters that the Elumynt / OMG pages show; those can go in the Show notes field for now.
