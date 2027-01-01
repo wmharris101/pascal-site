@@ -22,7 +22,7 @@ page = page.replace(/<sc-for list="\{\{cases\}\}"[\s\S]*?<\/sc-for>/, casesHtml)
 page = page.replace('Showing {{count}} of 16', `Showing <span data-count>${CASES.length}</span> of ${CASES.length}`);
 
 ---
-<Layout title="Results" description="Case studies from Pascal Method: paid search, paid social, YouTube, Amazon and full-funnel growth for ecommerce brands.">
+<Layout title="Results" description="Case studies from Pascal Method: paid search, paid social, YouTube, Amazon and full-funnel growth for growing brands.">
   <Fragment set:html={page} />
 </Layout>
 <script is:inline>

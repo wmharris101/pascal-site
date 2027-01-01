@@ -241,3 +241,14 @@ Details in the Project doc `claude/site-feedback-log.md` (Round 3b). Done: 12 br
 - Results: removed the river group photo band.
 - Team: 14 OMG people added as initial tiles (no headshots yet). TODO: get headshots from Brett, confirm who to show (org chart has 41 people, 25 contractors), and delete tiles marked data-needs-photo that have no photo by launch.
 - TODO: eCommerce Evolution + Up Arrow episode minutes still "[XX] MIN" on some rows (ask Brett / pull from Apple).
+
+## Jan 1, 2027: approved wording changes applied
+
+New items to confirm before launch:
+- Glynn Reid (Head of Sales, North America, Meta) quote on the Paid Social page: confirm clearance with Glynn / Meta before publishing (title taken from the 2026 deck).
+- Adam Eshman quote (Home and Results): deck attributes him to Oros Apparel as Director of Marketing; confirm it is the same person as the earlier Results quote.
+- "We work as an extension of your team, focused on the metrics that move your business most." now on Services, Team and Contact: confirm with Jeff and Chris that it matches client experience.
+- AI tools page: "Seven tools" and "No add-on pricing" claims unverified (row #58 left unchanged).
+- PE/VC page: Amazon Ads Partner badge unverified.
+- Home meta description is longer than 160 characters; consider trimming.
+- Ecommerce wording tab: items marked "or keep" / "ask first" were left unchanged.
