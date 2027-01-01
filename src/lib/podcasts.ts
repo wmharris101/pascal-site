@@ -1,5 +1,5 @@
 import { sanityFetch, urlFor } from './sanity';
-import { SHOWS_QUERY, EPISODES_QUERY } from './queries';
+import { SHOWS_QUERY, EPISODES_QUERY, EPISODE_DETAIL_QUERY } from './queries';
 import type { PodcastShow, PodcastEpisode } from './types';
 
 // Built-in copy of the two shows. It keeps /podcast/<show> alive before Sanity has any
@@ -59,6 +59,15 @@ export function getShows(): Promise<PodcastShow[]> {
 export function getEpisodes(): Promise<PodcastEpisode[]> {
   episodesCache ??= sanityFetch<PodcastEpisode[]>(EPISODES_QUERY, {}, []).then((e) => e ?? []);
   return episodesCache;
+}
+
+/** The long parts of one episode (show notes and transcript), fetched only for that episode's own page. */
+const detailCache = new Map<string, Promise<Pick<PodcastEpisode, 'body' | 'transcript'>>>();
+export function getEpisodeDetail(id: string): Promise<Pick<PodcastEpisode, 'body' | 'transcript'>> {
+  if (!detailCache.has(id)) {
+    detailCache.set(id, sanityFetch<Pick<PodcastEpisode, 'body' | 'transcript'> | null>(EPISODE_DETAIL_QUERY, { id }, null).then((d) => d ?? {}));
+  }
+  return detailCache.get(id)!;
 }
 
 export async function getEpisodesForShow(showSlug: string) {

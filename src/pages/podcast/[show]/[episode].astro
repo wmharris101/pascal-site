@@ -3,7 +3,7 @@ import Layout from '../../../layouts/Layout.astro';
 import EpisodeCard from '../../../components/EpisodeCard.astro';
 import { urlFor } from '../../../lib/sanity';
 import { renderBody } from '../../../lib/portableText';
-import { getShows, getEpisodes, episodeCover, episodePath, dateFmt, minutes, youtubeEmbed, esc, safeUrl } from '../../../lib/podcasts';
+import { getShows, getEpisodes, getEpisodeDetail, episodeCover, episodePath, dateFmt, minutes, youtubeEmbed, esc, safeUrl } from '../../../lib/podcasts';
 import type { PodcastEpisode, PodcastShow } from '../../../lib/types';
 
 export async function getStaticPaths() {
@@ -25,7 +25,8 @@ const related = [...sameShow.slice(Math.max(0, idx - 1), idx), ...sameShow.slice
   .concat(sameShow.filter((e) => e._id !== episode._id))
   .filter((e, i, a) => a.findIndex((x) => x._id === e._id) === i)
   .slice(0, 3);
-const bodyHtml = renderBody(episode.body);
+const detail = await getEpisodeDetail(episode._id);
+const bodyHtml = renderBody(detail.body ?? episode.body);
 const mins = minutes(episode);
 const yt = youtubeEmbed(episode.youtubeUrl);
 const embed = safeUrl(episode.audioEmbedUrl);
@@ -33,7 +34,7 @@ const audio = safeUrl(episode.audioUrl);
 const cover = episodeCover(episode, show, 1200);
 const ogImage = episode.coverImage ? urlFor(episode.coverImage).width(1200).height(1200).fit('crop').url() : cover;
 const guestPhoto = episode.guestPhoto ? urlFor(episode.guestPhoto).width(160).height(160).fit('crop').url() : null;
-const transcriptParas = (episode.transcript ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const transcriptParas = (detail.transcript ?? episode.transcript ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 const listen = (show.listenLinks ?? []).filter((l) => safeUrl(l.url));
 const desc = episode.description ?? `${episode.title}. An episode of the ${show.title}.`;
 const jsonLd = {
