@@ -16,6 +16,7 @@
 import { createClient } from '@sanity/client';
 import { parse } from 'node-html-parser';
 import { pathToFileURL } from 'node:url';
+import { readFile } from 'node:fs/promises';
 import { htmlToPortableText, decode, guestFromTitle } from './import-podcasts.mjs';
 
 export const SITES = {
@@ -98,6 +99,8 @@ const DROP_LINE = /^[—–-]+$/;
 
 /** Builds { body (Portable Text), keyTakeaways, transcript, intro } from a page's body container. */
 export function readBody(container, { site }) {
+  // Embedded widgets (players, "listen on" buttons) bring their own styling code; drop all of it before reading any text.
+  container.querySelectorAll('style,script,noscript,iframe').forEach((e) => e.remove());
   const sections = splitSections(container);
   const blocks = [];
   let keyTakeaways = [];
@@ -112,7 +115,7 @@ export function readBody(container, { site }) {
       // Text before the first heading.
       if (site === 'elumynt') {
         // Up Arrow: the guest's bio.
-        intro = sec.nodes.map(textOf).filter((t) => t && !DROP_LINE.test(t)).join('\n\n');
+        intro = sec.nodes.filter((n) => n.tagName === 'P').map(textOf).filter((t) => t && !DROP_LINE.test(t) && !/[{};]\s*[.#@][\w-]+/.test(t)).join('\n\n');
       } else {
         for (const n of sec.nodes) { const t = textOf(n); if (t && !DROP_LINE.test(t)) addHtml(n.outerHTML); }
       }
@@ -142,7 +145,9 @@ export function readBody(container, { site }) {
     addHeading(title);
     for (const n of kept) addHtml(n.outerHTML);
   }
-  return { body: blocks, keyTakeaways, transcript, intro };
+  // Safety net: never keep a paragraph that is really leftover styling code.
+  const isCode = (b) => /\{[^}]*:[^}]*;[^}]*\}/.test((b.children ?? []).map((c) => c.text).join(''));
+  return { body: blocks.filter((b) => !isCode(b)), keyTakeaways, transcript, intro };
 }
 
 // ---------- reading the two kinds of page ----------
@@ -165,7 +170,8 @@ export function parsePage(html, site, url) {
     const epLine = h5.find((t) => /^episode\s+\d+/i.test(t));
     if (epLine) page.episodeNumber = Number(epLine.match(/\d+/)[0]);
     const guestLine = h5.find((t) => t !== epLine);
-    if (guestLine) {
+    // Solo episodes say things like "The OMG Commerce Team" or the host's own name; those are not guests.
+    if (guestLine && !/\b(team|omg commerce|elumynt|pascal)\b|^brett curry\b/i.test(guestLine)) {
       const [name, ...role] = guestLine.split(/\s+[-–—]\s+/);
       page.guestName = name.trim() || null;
       page.guestRole = role.join(' – ').trim() || null;
@@ -199,7 +205,12 @@ export function matchEpisode(ep, pages) {
 }
 
 // ---------- running it ----------
-const UA = { 'user-agent': 'pascal-site-podcast-enrich/1.0 (+https://www.pascalmethod.com)' };
+// A normal browser identity: some hosts answer unfamiliar scripts with a "checking your browser" page instead of the episode.
+const UA = {
+  'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+  'accept-language': 'en-US,en;q=0.9',
+};
 async function getText(url, tries = 3) {
   for (let i = 1; i <= tries; i++) {
     try {
@@ -271,6 +282,14 @@ async function main() {
     if (!sm) throw new Error(`Could not read ${site.origin}/sitemap.xml`);
     const urls = [...sm.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1])
       .filter((u) => u.startsWith(site.origin + site.prefix) && u.slice((site.origin + site.prefix).length).length > 0 && !u.slice((site.origin + site.prefix).length).includes('/'));
+    if (site.kind === 'elumynt') {
+      // The Elumynt sitemap was last rebuilt in May, so it leaves out the newest episodes. Add every published Up Arrow
+      // address (taken from the Elumynt Webflow CMS) so none are missed.
+      const extra = JSON.parse(await readFile(new URL('./up-arrow-slugs.json', import.meta.url), 'utf8'));
+      const before = urls.length;
+      for (const sl of extra) { const u = `${site.origin}${site.prefix}${sl}`; if (!urls.includes(u)) urls.push(u); }
+      if (urls.length > before) console.log(`(added ${urls.length - before} episode pages the sitemap leaves out)`);
+    }
     console.log(`${urls.length} episode pages on ${site.origin}. Reading them (about a minute)...`);
     let n = 0;
     const pages = (await pool(urls, 4, async (u) => {
@@ -280,6 +299,12 @@ async function main() {
       return html ? parsePage(html, site.kind, u) : null;
     })).filter((p) => p && p.title);
 
+    const withBody = pages.filter((p) => p.transcript || p.body.length).length;
+    const withDate = pages.filter((p) => p.date || p.episodeNumber != null).length;
+    console.log(`Read ${pages.length} pages: ${withDate} with a date or episode number, ${withBody} with show notes or a transcript.`);
+    if (pages.length && !withDate) {
+      console.log(`  Those pages did not look like episode pages. The first one was titled: "${pages[0].title}" (${pages[0].url}).`);
+    }
     const used = new Set();
     for (const ep of todo) {
       const found = matchEpisode(ep, pages.filter((p) => !used.has(p.url)));
@@ -293,7 +318,8 @@ async function main() {
       if (p.transcript) set.transcript = p.transcript;
       if (!ep.guestName && p.guestName) set.guestName = p.guestName;
       if (!ep.guestRole && p.guestRole) set.guestRole = p.guestRole;
-      if (!ep.guestBio && p.guestBio) set.guestBio = p.guestBio;
+      const looksLikeCode = (t) => /[{};]\s*[.#@][\w-]+/.test(t ?? '');
+      if ((!ep.guestBio || looksLikeCode(ep.guestBio)) && p.guestBio) set.guestBio = p.guestBio;
       const summary = `${ep.title.slice(0, 60)} <- ${p.url.replace(site.origin, '')} (${found.how}) | notes ${p.body.length} blocks, ${p.keyTakeaways.length} bullets, transcript ${p.transcript.length} chars, image ${p.image ? 'yes' : 'NO'}`;
       if (dry) { console.log(`  ✓ ${summary}`); continue; }
       if (p.image && !noImages && !ep.hasCover) {
