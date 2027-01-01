@@ -1,0 +1,107 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { urlFor } from '../../lib/sanity';
+import { tile } from '../../lib/blog';
+import { getPress, KINDS, pressDate, publicationOf } from '../../lib/press';
+import { SITE } from '../../lib/site';
+
+const items = await getPress();
+const kindOf = (i: any) => i.kind ?? 'mention';
+const present = KINDS.filter((k) => items.some((i) => kindOf(i) === k.value));
+const pill = 'font-size:13px;letter-spacing:.04em;min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;cursor:pointer;';
+const clamp = 'display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;';
+---
+<Layout title="Press" description="Press, interviews, podcast appearances and awards for Pascal Method and the teams behind Elumynt and OMG Commerce.">
+  <section style="padding:88px 0 72px">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:40px">
+      <nav aria-label="Breadcrumb" class="mono" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#55555f;display:flex;gap:10px"><span>Resources</span><span aria-hidden="true">/</span><span style="color:#0b0b0f">Press</span></nav>
+      <div class="g2" style="align-items:end;gap:56px">
+        <div style="display:flex;flex-direction:column;gap:28px">
+          <p class="eb" style="color:#55555f">Press</p>
+          <h1 class="hd h-xl" style="max-width:12ch">In the <em>press.</em></h1>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <p class="lead" style="color:#55555f">Interviews, rankings, podcast appearances and the publications that have quoted our team, from Pascal Method and the agencies behind it, Elumynt and OMG Commerce.</p>
+          <p class="mono" style="font-size:13px;letter-spacing:.04em;color:#55555f;margin:0">Press inquiry? Email <a class="lk" href={`mailto:${SITE.email}?subject=Press%20inquiry`} style="color:#0b0b0f">{SITE.email}</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {items.length === 0 && (
+    <section class="t-bone" style="background:#f4f1ea;padding:0 0 96px">
+      <div class="wrap">
+        <div style="border:1px solid #d6d0c2;border-radius:8px;padding:56px 40px;background:#fff;display:flex;flex-direction:column;gap:16px;max-width:720px">
+          <p class="eb" style="color:#55555f">Coming soon</p>
+          <h2 class="hd h-m">Press coverage is <em>on the way.</em></h2>
+          <p class="lead" style="color:#55555f">In the meantime, see the work.</p>
+          <a class="btn btn-o" href="/results" style="align-self:flex-start">See the results <span class="arw">→</span></a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {items.length > 0 && (
+    <section class="t-bone sec" style="background:#f4f1ea;border-top:1px solid #d6d0c2">
+      <div class="wrap" style="display:flex;flex-direction:column;gap:40px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+          <h2 class="hd h-m">Coverage, <em>newest first.</em></h2>
+          {present.length > 1 && (
+            <div role="group" aria-label="Filter press by type" style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="mono" data-cat="All" aria-pressed="true" style={pill + 'border:1px solid #0b0b0f;background:#0b0b0f;color:#f4f1ea'}>All</button>
+              {present.map((k) => <button type="button" class="mono" data-cat={k.value} aria-pressed="false" style={pill + 'border:1px solid #85806f;background:transparent;color:#0b0b0f'}>{k.label}</button>)}
+            </div>
+          )}
+        </div>
+        <div class="g3" style="gap:40px 24px">
+          {items.map((p, i) => {
+            const t = tile(i);
+            const pub = publicationOf(p);
+            const when = pressDate(p.publishedAt);
+            return (
+              <article data-cat={kindOf(p)} style="display:flex;flex-direction:column;gap:14px">
+                <a href={p.externalUrl} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} (opens in a new tab)`} tabindex="-1" style={`aspect-ratio:16 / 10;background:${t.bg};border-radius:8px;overflow:hidden;display:flex;align-items:flex-end;text-decoration:none;${p.thumbnail ? '' : 'padding:18px'}`}>
+                  {p.thumbnail
+                    ? <img src={urlFor(p.thumbnail).width(800).height(500).fit('crop').url()} alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" />
+                    : <span class="mono" style={`font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:${t.fg}`}>{pub}</span>}
+                </a>
+                <span class="mono" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#55555f">{pub}{when ? ` · ${when}` : ''}</span>
+                <a href={p.externalUrl} target="_blank" rel="noopener noreferrer" class="disp" style="position:relative;text-decoration:none;color:#0b0b0f;font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.25">{p.title}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> (opens in a new tab)</span></a>
+                {p.summary && <p style={`margin:0;font-size:15px;color:#55555f;${clamp}`}>{p.summary}</p>}
+                {p.author && <span class="mono" style="font-size:12px;letter-spacing:.06em;color:#55555f">By {p.author}</span>}
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="t-blaze sec" style="background:#f4460f;color:#0b0b0f">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:24px;align-items:flex-start">
+      <h2 class="hd h-l" style="max-width:16ch">Want the math on <em>your</em> store?</h2>
+      <p class="lead">Get a free growth plan: where your next dollar earns the most, in plain numbers.</p>
+      <a class="btn btn-k" href="/contact">Get my plan <span class="arw">→</span></a>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var btns = document.querySelectorAll('button[data-cat]');
+      var cards = document.querySelectorAll('article[data-cat]');
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var c = b.getAttribute('data-cat');
+          btns.forEach(function (o) {
+            var on = o === b;
+            o.setAttribute('aria-pressed', on ? 'true' : 'false');
+            o.style.background = on ? '#0b0b0f' : 'transparent';
+            o.style.color = on ? '#f4f1ea' : '#0b0b0f';
+            o.style.borderColor = on ? '#0b0b0f' : '#85806f';
+          });
+          cards.forEach(function (a) { a.style.display = c === 'All' || a.getAttribute('data-cat') === c ? 'flex' : 'none'; });
+        });
+      });
+    })();
+  </script>
+</Layout>

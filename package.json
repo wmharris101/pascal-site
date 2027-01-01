@@ -12,7 +12,8 @@
     "astro": "astro",
     "placeholders": "node scripts/placeholders.mjs",
     "import:podcasts": "node --env-file=.env scripts/import-podcasts.mjs",
-    "enrich:podcasts": "node --env-file=.env scripts/enrich-podcasts.mjs"
+    "enrich:podcasts": "node --env-file=.env scripts/enrich-podcasts.mjs",
+    "import:press": "node --env-file=.env scripts/import-press.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

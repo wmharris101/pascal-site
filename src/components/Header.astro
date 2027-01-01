@@ -10,7 +10,7 @@ const sec =
   path.startsWith('/services') ? 'services' :
   path.startsWith('/results') ? 'results' :
   path.startsWith('/ai-tools') ? 'ai-tools' :
-  ['/blog', '/podcasts', '/guides', '/courses', '/events', '/pe-vc'].some((p) => path.startsWith(p)) ? 'resources' :
+  ['/blog', '/podcasts', '/press', '/guides', '/courses', '/events', '/pe-vc'].some((p) => path.startsWith(p)) ? 'resources' :
   ['/team', '/careers', '/charities'].some((p) => path.startsWith(p)) ? 'team' : '';
 const chev = '<svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg>';
 const cur = (k: string) => (sec === k ? 'page' : undefined);
@@ -23,7 +23,7 @@ const drawer = [
     ['Email & SMS management','/services/email-sms-management']] },
   { h: 'Results', links: [['Case studies','/results']] },
   { h: 'AI tools', links: [['Our AI tools','/ai-tools']] },
-  { h: 'Resources', links: [['Blog','/blog'],['Podcasts','/podcasts'],['Guides','/guides'],['Courses','/courses'],['Events','/events'],['AI tools','/ai-tools'],['PE & VC partners','/pe-vc']] },
+  { h: 'Resources', links: [['Blog','/blog'],['Podcasts','/podcasts'],['Press','/press'],['Guides','/guides'],['Courses','/courses'],['Events','/events'],['AI tools','/ai-tools'],['PE & VC partners','/pe-vc']] },
   { h: 'Team', links: [['Our team','/team'],['Careers','/careers'],['Charitable partners','/charities']] },
 ];
 ---
