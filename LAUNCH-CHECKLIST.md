@@ -260,3 +260,11 @@ New items to confirm before launch:
 - The site reads Sanity when it builds, so redeploy on Vercel after importing or editing episodes (a Sanity webhook to a Vercel deploy hook can automate this).
 - Not verified against the live feeds (no access from the build machine): feed discovery, guest-name guessing from titles, and show-note formatting. Spot-check the first few episodes.
 - Episode pages do not have the sponsor block or timestamped chapters that the Elumynt / OMG pages show; those can go in the Show notes field for now.
+
+## Long-form podcast notes, transcripts and images (Jan 1, 2027)
+
+- [ ] `npm run enrich:podcasts -- --dry-run` (preview), then `npm run enrich:podcasts` (does it). Copies the full show notes, "what you'll learn" bullets, full transcript, guest bio and the featured image from the Elumynt site (Up Arrow) and the OMG site (eCommerce Evolution) into the episodes already in Sanity. Featured images are uploaded into Sanity. Episodes that already have a transcript are skipped (`--force` redoes them).
+- [ ] After a full `npm run import:podcasts` (no `--limit`), run `npm run enrich:podcasts` again to fill in the new episodes.
+- [ ] Everything on the old pages comes across, including sponsor blurbs and the "Past guests include…" list (only bare divider lines are dropped). The episode's web address is set to the old website's address, so the old sites can later redirect 1-to-1: `elumynt.com/podcast/<slug>` -> `/podcast/up-arrow-podcast/<slug>` and `omgcommerce.com/ecommerce-evolution-podcast/<slug>` -> `/podcast/ecommerce-evolution-podcast/<slug>`.
+- [ ] One-time migration: once it's done, new episodes are created in the Studio and the importer/enrich scripts are no longer needed.
+- [ ] Episode pages now fetch their show notes and transcript one episode at a time (see `getEpisodeDetail` in `src/lib/podcasts.ts`), so the list pages stay light with hundreds of episodes.

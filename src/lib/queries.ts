@@ -55,7 +55,9 @@ export const SHOWS_QUERY = /* groq */ `
   }
 `;
 
-// Every episode in one request, so the build makes a single trip to Sanity for all the podcast pages.
+// Every episode in one request, so the build makes a single trip to Sanity for the lists and cards.
+// The long parts (show notes and transcript) are left out on purpose: with hundreds of episodes they would be
+// tens of megabytes. Each episode page asks for its own (EPISODE_DETAIL_QUERY below).
 export const EPISODES_QUERY = /* groq */ `
   *[_type == "podcastEpisode" && defined(slug.current) && defined(show->slug.current)] | order(publishedAt desc) {
     _id,
@@ -71,8 +73,6 @@ export const EPISODES_QUERY = /* groq */ `
     coverImage,
     coverImageUrl,
     keyTakeaways,
-    body,
-    transcript,
     guestName,
     guestRole,
     guestBio,
@@ -80,6 +80,10 @@ export const EPISODES_QUERY = /* groq */ `
     publishedAt,
     "showSlug": show->slug.current
   }
+`;
+
+export const EPISODE_DETAIL_QUERY = /* groq */ `
+  *[_type == "podcastEpisode" && _id == $id][0] { body, transcript }
 `;
 
 export const CASE_STUDIES_QUERY = /* groq */ `
