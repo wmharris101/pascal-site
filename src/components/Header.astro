@@ -9,7 +9,8 @@ const fill = (h: string) => h.replaceAll('__PLAN__', plan).replace('href="#liste
 const sec =
   path.startsWith('/services') ? 'services' :
   path.startsWith('/results') ? 'results' :
-  ['/blog', '/podcasts', '/guides', '/courses', '/events', '/ai-tools', '/pe-vc'].some((p) => path.startsWith(p)) ? 'resources' :
+  path.startsWith('/ai-tools') ? 'ai-tools' :
+  ['/blog', '/podcasts', '/guides', '/courses', '/events', '/pe-vc'].some((p) => path.startsWith(p)) ? 'resources' :
   ['/team', '/careers', '/charities'].some((p) => path.startsWith(p)) ? 'team' : '';
 const chev = '<svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg>';
 const cur = (k: string) => (sec === k ? 'page' : undefined);
@@ -21,6 +22,7 @@ const drawer = [
     ['TikTok affiliate management','/services/tiktok-affiliate-management'],['CRO & landing pages','/services/cro-landing-pages'],
     ['Email & SMS management','/services/email-sms-management']] },
   { h: 'Results', links: [['Case studies','/results']] },
+  { h: 'AI tools', links: [['Our AI tools','/ai-tools']] },
   { h: 'Resources', links: [['Blog','/blog'],['Podcasts','/podcasts'],['Guides','/guides'],['Courses','/courses'],['Events','/events'],['AI tools','/ai-tools'],['PE & VC partners','/pe-vc']] },
   { h: 'Team', links: [['Our team','/team'],['Careers','/careers'],['Charitable partners','/charities']] },
 ];
@@ -34,6 +36,7 @@ const drawer = [
         <div class="menu-panel wide"><div class="wrap"><Fragment set:html={fill(services)} /></div></div>
       </div>
       <a class="navlink" href="/results" aria-current={cur('results')}>Results</a>
+      <a class="navlink" href="/ai-tools" aria-current={cur('ai-tools')}>AI tools</a>
       <div class="nav-item right">
         <a class="navlink" href="/blog" aria-haspopup="true" aria-current={cur('resources')} style="display:inline-flex;align-items:center;gap:6px;padding:8px 0">Resources <Fragment set:html={chev} /></a>
         <div class="menu-panel resources"><Fragment set:html={fill(resources)} /></div>

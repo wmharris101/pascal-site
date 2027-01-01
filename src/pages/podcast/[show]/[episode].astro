@@ -1,0 +1,164 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import EpisodeCard from '../../../components/EpisodeCard.astro';
+import { urlFor } from '../../../lib/sanity';
+import { renderBody } from '../../../lib/portableText';
+import { getShows, getEpisodes, episodeCover, episodePath, dateFmt, minutes, youtubeEmbed, esc, safeUrl } from '../../../lib/podcasts';
+import type { PodcastEpisode, PodcastShow } from '../../../lib/types';
+
+export async function getStaticPaths() {
+  const [shows, episodes] = await Promise.all([getShows(), getEpisodes()]);
+  const bySlug = new Map(shows.map((s) => [s.slug, s]));
+  return episodes
+    .filter((e) => bySlug.has(e.showSlug))
+    .map((episode) => ({
+      params: { show: episode.showSlug, episode: episode.slug },
+      props: { episode, show: bySlug.get(episode.showSlug)! },
+    }));
+}
+const { episode, show } = Astro.props as { episode: PodcastEpisode; show: PodcastShow };
+const all = await getEpisodes();
+const sameShow = all.filter((e) => e.showSlug === show.slug);
+const idx = sameShow.findIndex((e) => e._id === episode._id);
+// Three neighbours in date order: the episodes either side of this one, padded with the newest.
+const related = [...sameShow.slice(Math.max(0, idx - 1), idx), ...sameShow.slice(idx + 1, idx + 3)]
+  .concat(sameShow.filter((e) => e._id !== episode._id))
+  .filter((e, i, a) => a.findIndex((x) => x._id === e._id) === i)
+  .slice(0, 3);
+const bodyHtml = renderBody(episode.body);
+const mins = minutes(episode);
+const yt = youtubeEmbed(episode.youtubeUrl);
+const embed = safeUrl(episode.audioEmbedUrl);
+const audio = safeUrl(episode.audioUrl);
+const cover = episodeCover(episode, show, 1200);
+const ogImage = episode.coverImage ? urlFor(episode.coverImage).width(1200).height(1200).fit('crop').url() : cover;
+const guestPhoto = episode.guestPhoto ? urlFor(episode.guestPhoto).width(160).height(160).fit('crop').url() : null;
+const transcriptParas = (episode.transcript ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const listen = (show.listenLinks ?? []).filter((l) => safeUrl(l.url));
+const desc = episode.description ?? `${episode.title}. An episode of the ${show.title}.`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'PodcastEpisode',
+  name: episode.title,
+  description: desc,
+  datePublished: episode.publishedAt,
+  url: new URL(Astro.url.pathname, 'https://www.pascalmethod.com').href,
+  ...(episode.episodeNumber ? { episodeNumber: episode.episodeNumber } : {}),
+  ...(audio ? { associatedMedia: { '@type': 'MediaObject', contentUrl: audio } } : {}),
+  partOfSeries: { '@type': 'PodcastSeries', name: show.title, url: new URL(`/podcast/${show.slug}`, 'https://www.pascalmethod.com').href },
+};
+---
+<Layout title={episode.title} description={desc} image={ogImage} type="article">
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
+  <article>
+    <header style="padding:72px 0 40px">
+      <div class="wrap" style="display:flex;flex-direction:column;gap:24px;max-width:960px">
+        <a href={`/podcast/${show.slug}`} class="mono" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#55555f;text-decoration:none">← {show.title}</a>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+          <span class="mono" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;background:#2b3bff;color:#f4f1ea;padding:7px 12px">{episode.episodeNumber ? `Episode ${episode.episodeNumber}` : 'Podcast'}</span>
+          {episode.category && <span class="mono" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;border:1px solid #0b0b0f;padding:6px 12px">{episode.category}</span>}
+          <span class="mono" style="font-size:12px;letter-spacing:.08em;color:#55555f;text-transform:uppercase">{dateFmt.format(new Date(episode.publishedAt))}{mins ? ` · ${mins} min` : ''}</span>
+        </div>
+        <h1 class="hd h-xl" style="max-width:20ch">{episode.title}</h1>
+        {episode.description && <p class="lead" style="color:#55555f;max-width:60ch">{episode.description}</p>}
+        <div style="display:flex;flex-wrap:wrap;gap:28px">
+          {episode.guestName && (
+            <div style="display:flex;align-items:center;gap:14px">
+              {guestPhoto && <img src={guestPhoto} alt="" width="48" height="48" style="width:48px;height:48px;border-radius:50%;object-fit:cover" />}
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <span class="mono" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#55555f">Guest</span>
+                <span style="font-weight:600">{episode.guestName}</span>
+                {episode.guestRole && <span style="font-size:14px;color:#55555f">{episode.guestRole}</span>}
+              </div>
+            </div>
+          )}
+          {show.hostName && (
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span class="mono" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#55555f">Host</span>
+              <span style="font-weight:600">{show.hostName}</span>
+              <span style="font-size:14px;color:#55555f">{show.title}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+
+    {(yt || embed || audio) && (
+      <div class="wrap" style="max-width:960px;padding-bottom:40px;display:flex;flex-direction:column;gap:20px">
+        {yt && (
+          <div style="position:relative;aspect-ratio:16 / 9;border-radius:8px;overflow:hidden;background:#0b0b0f">
+            <iframe src={yt} title={`${episode.title}: video`} loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
+          </div>
+        )}
+        {embed
+          ? <iframe src={embed} title={`${episode.title}: audio player`} loading="lazy" allow="autoplay" style="width:100%;height:200px;border:0;border-radius:8px;background:#e9e4d8"></iframe>
+          : audio && (
+            <div style="background:#0b0b0f;border-radius:8px;padding:20px 24px;display:flex;flex-direction:column;gap:10px">
+              <span class="mono" style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#a3a3ad">Listen now</span>
+              <audio controls preload="none" src={audio} style="width:100%">Your browser does not support audio. <a href={audio} style="color:#c7ccff">Download the episode</a>.</audio>
+            </div>
+          )}
+        {listen.length > 0 && (
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <span class="mono" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#55555f;margin-right:6px">Also on</span>
+            {listen.map((l, i) => <a class={`btn btn-s ${i === 0 ? 'btn-k' : 'btn-q'}`} href={l.url} target="_blank" rel="noopener">{l.platform}</a>)}
+          </div>
+        )}
+      </div>
+    )}
+
+    <div class="wrap" style="max-width:960px;padding-bottom:96px">
+      <div style="max-width:720px;display:flex;flex-direction:column;gap:40px">
+        {episode.keyTakeaways && episode.keyTakeaways.length > 0 && (
+          <aside style="background:#c7ccff;padding:28px;border-radius:8px">
+            <p class="mono" style="margin:0 0 12px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#23264a">What you'll learn</p>
+            <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:18px;line-height:1.5">
+              {episode.keyTakeaways.map((k) => <li>{k}</li>)}
+            </ul>
+          </aside>
+        )}
+        {bodyHtml && (
+          <div>
+            <h2 class="hd h-m" style="margin:0 0 20px">Show <em>notes.</em></h2>
+            <div class="prose" set:html={bodyHtml}></div>
+          </div>
+        )}
+        {episode.guestName && episode.guestBio && (
+          <div style="border-top:1px solid #d6d0c2;padding-top:32px;display:flex;flex-direction:column;gap:12px">
+            <p class="mono" style="margin:0;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#55555f">About the guest</p>
+            <h2 class="disp" style="margin:0;font-size:26px;font-weight:600">{episode.guestName}</h2>
+            <p style="margin:0;font-size:18px;line-height:1.6;color:#23264a">{episode.guestBio}</p>
+          </div>
+        )}
+        {transcriptParas.length > 0 && (
+          <details style="border-top:1px solid #d6d0c2;padding-top:24px">
+            <summary class="disp" style="font-size:22px;font-weight:600;cursor:pointer">Read the transcript</summary>
+            <div style="display:flex;flex-direction:column;gap:16px;margin-top:20px;font-size:17px;line-height:1.6;color:#23264a">
+              {transcriptParas.map((p) => <p style="margin:0">{p}</p>)}
+            </div>
+          </details>
+        )}
+      </div>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="t-bone sec" style="background:#f4f1ea;border-top:1px solid #d6d0c2">
+      <div class="wrap" style="display:flex;flex-direction:column;gap:32px">
+        <h2 class="hd h-m">More from <em>{show.title}.</em></h2>
+        <div class="g3" style="gap:32px 24px">
+          {related.map((e, i) => <EpisodeCard episode={e} show={show} index={i + 1} />)}
+        </div>
+        <a class="lk" href={`/podcast/${show.slug}`} style="align-self:flex-start">See every episode <span class="arw">→</span></a>
+      </div>
+    </section>
+  )}
+
+  <section class="t-blaze sec" style="background:#f4460f;color:#0b0b0f">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:24px;align-items:flex-start">
+      <h2 class="hd h-l" style="max-width:16ch">Want the math on <em>your</em> numbers?</h2>
+      <p class="lead">Get a free growth plan: where your next dollar earns the most, in plain numbers.</p>
+      <a class="btn btn-k" href="/contact">Get my plan <span class="arw">→</span></a>
+    </div>
+  </section>
+</Layout>

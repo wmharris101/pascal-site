@@ -4,7 +4,7 @@ export const SITE = {
   url: 'https://www.pascalmethod.com',
   tagline: 'We already did the math.',
   description:
-    'Pascal Method is a performance marketing agency for ecommerce brands: paid social, Google, YouTube, Amazon and performance creative, held to profit instead of platform ROAS.',
+    'Pascal Method is a performance marketing agency that works as an extension of your team. We plan, test, model and repeat across paid social, Google, YouTube, Amazon and creative, held to profit instead of platform ROAS.',
   email: 'hello@pascalmethod.com',
   offices: [
     { city: 'Stillwater, MN', line: '1015 Olive St. W.' },

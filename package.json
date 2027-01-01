@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "placeholders": "node scripts/placeholders.mjs"
+    "placeholders": "node scripts/placeholders.mjs",
+    "import:podcasts": "node --env-file=.env scripts/import-podcasts.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -25,5 +26,8 @@
   },
   "allowScripts": {
     "esbuild": true
+  },
+  "devDependencies": {
+    "fast-xml-parser": "^5.12.2"
   }
 }

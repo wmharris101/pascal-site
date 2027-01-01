@@ -1,0 +1,35 @@
+---
+import type { PodcastEpisode, PodcastShow } from '../lib/types';
+import { episodeCover, episodePath, shortDateFmt, minutes, esc } from '../lib/podcasts';
+import { tile } from '../lib/blog';
+
+interface Props {
+  episode: PodcastEpisode;
+  show?: PodcastShow;
+  index?: number;
+  showLabel?: boolean;
+}
+const { episode, show, index = 0, showLabel = false } = Astro.props;
+const t = tile(index);
+const cover = episodeCover(episode, show, 640);
+const mins = minutes(episode);
+const meta = [
+  episode.episodeNumber ? `EP. ${episode.episodeNumber}` : null,
+  shortDateFmt.format(new Date(episode.publishedAt)).toUpperCase(),
+  mins ? `${mins} MIN` : null,
+].filter(Boolean).join(' · ');
+const search = [episode.title, episode.guestName, episode.description].filter(Boolean).join(' ').toLowerCase();
+---
+<article data-ep data-cat={episode.category ?? ''} data-search={search} style="display:flex;flex-direction:column;gap:14px">
+  <a href={episodePath(episode)} aria-label={episode.title} tabindex="-1" style={`aspect-ratio:1 / 1;background:${t.bg};border-radius:8px;overflow:hidden;display:flex;align-items:flex-end;text-decoration:none;${cover ? '' : 'padding:18px'}`}>
+    {cover
+      ? <img src={cover} alt="" loading="lazy" decoding="async" width="640" height="640" style="width:100%;height:100%;object-fit:cover;display:block" />
+      : <span class="mono" style={`font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:${t.fg}`}>{episode.category ?? 'Episode'}</span>}
+  </a>
+  {showLabel && show && <span class="mono" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#2b3bff">{show.title}</span>}
+  <a href={episodePath(episode)} class="disp" style="text-decoration:none;color:#0b0b0f;font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.25">{episode.title}</a>
+  {episode.guestName && (
+    <span style="font-size:15px;color:#55555f">With {episode.guestName}{episode.guestRole ? `, ${episode.guestRole}` : ''}</span>
+  )}
+  <span class="mono" style="font-size:12px;letter-spacing:.06em;color:#55555f">{meta}</span>
+</article>
